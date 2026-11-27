@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap narrow">
+  <h1 class="page-title">Feedback</h1>
+  <p class="page-sub">Open to participants who were marked present. Your answers help us make the next ZENORA better.</p>
+  <div id="msg" class="hidden" role="alert"></div>
+  <div id="list"><p>Loading...</p></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+(async function () {
+  if (!Z.requireLogin()) return;
+  const list = document.getElementById("list"), msg = document.getElementById("msg");
+  function qHtml(f, q, fi) {
+    const n = `q_${fi}_${q.question_id}`;
+    let c;
+    if (q.type === "rating") c = '<div class="rate">' + [1, 2, 3, 4, 5].map((v) => `<label><input type="radio" name="${n}" value="${v}"> ${v}</label>`).join("") + "</div><small>1 = poor, 5 = excellent</small>";
+    else if (q.type === "choice") c = '<div class="opts">' + q.options.map((o) => `<label><input type="radio" name="${n}" value="${Z.esc(o)}"> ${Z.esc(o)}</label>`).join("") + "</div>";
+    else if (q.type === "checkbox") c = '<div class="opts">' + q.options.map((o) => `<label><input type="checkbox" name="${n}" value="${Z.esc(o)}"> ${Z.esc(o)}</label>`).join("") + "</div>";
+    else c = `<textarea name="${n}" rows="3" maxlength="1000"></textarea>`;
+    return `<div class="q"><span class="t" style="display:block;font-weight:600;margin-bottom:6px">${Z.esc(q.text)}</span>${c}</div>`;
+  }
+  async function load() {
+    try {
+      const forms = await Z.api("fbAvailable", {}, true);
+      if (!forms.length) { list.innerHTML = '<div class="card"><p>No feedback form is open for you right now. Forms open once you have been marked present at the festival or at an event, and each form can be answered once.</p></div>'; return; }
+      list.innerHTML = forms.map((f, fi) => `<form class="card" style="margin-bottom:22px" data-f="${fi}"><h2 style="font-size:1.35rem;color:var(--forest)">${Z.esc(f.title)}</h2><p style="color:var(--muted);margin-bottom:14px">${f.scope === "event" ? Z.esc(f.event) : "About the whole festival"}${f.anonymous ? " | Anonymous" : ""}</p>${f.questions.map((q) => qHtml(f, q, fi)).join("")}<button class="btn btn-forest" type="submit">Send feedback</button></form>`).join("");
+      list.querySelectorAll("form").forEach((form) => form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = forms[form.dataset.f], answers = {};
+        f.questions.forEach((q) => {
+          const n = `q_${form.dataset.f}_${q.question_id}`;
+          if (q.type === "checkbox") answers[q.question_id] = [...form.querySelectorAll(`[name="${n}"]:checked`)].map((x) => x.value);
+          else if (q.type === "text") answers[q.question_id] = form.querySelector(`[name="${n}"]`).value;
+          else { const c = form.querySelector(`[name="${n}"]:checked`); if (c) answers[q.question_id] = c.value; }
+        });
+        try { await Z.api("fbSubmit", { form_id: f.form_id, answers }, true); Z.show(msg, "ok", "Thank you for your feedback!"); await load(); }
+        catch (err) { Z.show(msg, "err", err.message); }
+      }));
+    } catch (e) { if (e.code === "AUTH") return location.replace("login.html?next=feedback.html"); list.innerHTML = ""; Z.show(msg, "err", e.message); }
+  }
+  load();
+})();
+
+</script>
+</body>
+</html>

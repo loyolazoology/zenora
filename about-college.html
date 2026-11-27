@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the College | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <h1 class="page-title">Loyola College (Autonomous)</h1>
+  <p class="page-sub">Sterling Road, Nungambakkam, Chennai 600 034. <em>Luceat Lux Vestra</em>: Let your light shine.</p>
+  <div class="stat-strip"><div><b>1925</b>Founded by the Society of Jesus</div><div><b>A+++</b>NAAC grade</div><div><b>Top 10</b>India Today, Arts, Science and Commerce</div><div><b>100 years</b>Centenary 2024 to 2025</div></div>
+  <div class="cards3">
+    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Who we are</h2><p>A government-aided Catholic minority institution run by the Society of Jesus, committed to holistic, transformative education for all, regardless of caste, creed or community.</p></div>
+    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Our mission</h2><p>University education in a Jesuit atmosphere of academic rigour, forming men and women for others who lead with conscience and compassion.</p></div>
+    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Community outreach</h2><p>Every undergraduate student completes 120 hours of community service across more than 50 urban villages in Chennai.</p></div>
+    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Jesuit heritage</h2><p>Named after Saint Ignatius of Loyola, founder of the Society of Jesus. <em>Cura personalis</em>, care for the whole person, guides every decision.</p></div>
+  </div>
+  <h2 class="h2" style="margin-top:44px">A century of light</h2>
+  <ul class="timeline">
+    <li><b>1925</b><br>Founded by Fr. Francis Bertram SJ with 75 students in Mathematics, History and Economics.</li>
+    <li><b>1944</b><br>Affiliated to the University of Madras; Science and Commerce streams added.</li>
+    <li><b>1978</b><br>Among the first eight colleges in India to receive autonomous status from the UGC.</li>
+    <li><b>2004</b><br>Accredited by NAAC with the highest grade, A+++, with distinction.</li>
+    <li><b>2024</b><br>Centenary celebrations began with the Loyola Research Endowment Fund and the Loyola Shyam Kothari Centenary Building.</li>
+  </ul>
+  <h2 class="h2" style="margin-top:36px">Leadership</h2>
+  <div class="people" id="lead"></div>
+  <p style="margin-top:28px"><a class="btn btn-outline" href="https://www.loyolacollege.edu" target="_blank" rel="noopener noreferrer">Visit loyolacollege.edu</a></p>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+(function () {
+  const L = [["Rev. Dr. Antony Robinson, SJ", "Rector", "Spiritual and administrative oversight of the Loyola community.", "1Rl9mcD5vaSp4Ma3RkuDTcRLsRONPCH9R"],
+    ["Rev. Dr. D. Thomas Alexander, SJ", "Secretary and Correspondent", "Visionary leadership in line with the college's Jesuit mission.", "12--dnP2bkubF5IfuHnALMJrIsvme9klM"],
+    ["Rev. Dr. A. Louis Arockiaraj, SJ", "Principal", "Leads academic excellence across 60+ programmes.", "1485FubqOgTWVVfn_wuP0hnt21FgpvXVo"]];
+  const ini = (n) => n.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("");
+  document.getElementById("lead").innerHTML = L.map(([n, d, t, id]) => `<div class="person"><div class="ph"><img src="https://lh3.googleusercontent.com/d/${id}" alt="${Z.esc(n)}" onerror="this.remove()">${Z.esc(ini(n))}</div><div class="b"><h3>${Z.esc(n)}</h3><div class="d">${Z.esc(d)}</div><p>${Z.esc(t)}</p></div></div>`).join("");
+})();
+
+</script>
+</body>
+</html>

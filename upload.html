@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload your entry | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap narrow">
+  <h1 class="page-title">Upload your entry</h1>
+  <p class="page-sub">For online events. You can replace your entry until the deadline; the latest upload is the one that counts.</p>
+  <div id="msg" class="hidden" role="alert"></div>
+  <div id="list"><p>Loading...</p></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+(async function () {
+  if (!Z.requireLogin()) return;
+  const list = document.getElementById("list"), msg = document.getElementById("msg");
+  const b64 = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
+  async function load() {
+    try {
+      const rows = await Z.api("myUploads", {}, true);
+      if (!rows.length) { list.innerHTML = '<div class="card"><p>You are not registered for any online event that needs an upload. <a href="events.html">Browse events</a></p></div>'; return; }
+      list.innerHTML = rows.map((e, i) => `<div class="card" style="margin-bottom:18px"><h2 style="font-size:1.35rem;color:var(--forest)">${Z.esc(e.creative_title || e.name)}</h2>
+        <p style="color:var(--muted)">${e.types.length ? "Allowed: " + e.types.map(Z.esc).join(", ") + ". " : ""}Up to ${e.max_mb} MB.${e.deadline ? " Deadline: " + Z.esc(Z.fmtDate(e.deadline)) + "." : ""}${e.is_team ? " One entry per team." : ""}</p>
+        ${e.current ? `<div class="alert alert-ok">Submitted ${Z.esc(String(e.current.uploaded_at).replace("T", " "))} (${Z.esc(e.current.file_type)}${e.current.size_kb ? ", " + e.current.size_kb + " KB" : ""}). Uploading again replaces it.</div>` : '<div class="alert alert-warn">Nothing uploaded yet.</div>'}
+        <div class="field"><label for="f${i}">Choose file</label><input type="file" id="f${i}"></div>
+        <p><button class="btn btn-forest btn-sm" data-up="${i}">Upload file</button></p>
+        ${e.drive_link ? `<div class="field" style="margin-top:12px"><label for="l${i}">Or paste a Google Drive link</label><input id="l${i}" placeholder="https://drive.google.com/..."><small>Make sure the link is set to "Anyone with the link can view".</small></div><p><button class="btn btn-outline btn-sm" data-ln="${i}">Submit link</button></p>` : ""}</div>`).join("");
+      list.querySelectorAll("[data-up]").forEach((b) => (b.onclick = async () => {
+        const e = rows[b.dataset.up], f = document.getElementById("f" + b.dataset.up).files[0];
+        if (!f) return Z.show(msg, "err", "Please choose a file first.");
+        if (f.size > e.max_mb * 1024 * 1024) return Z.show(msg, "err", "That file is larger than " + e.max_mb + " MB.");
+        b.disabled = true; b.textContent = "Uploading...";
+        try { await Z.api("uploadSubmit", { event_id: e.event_id, name: f.name, mime: f.type, data: await b64(f) }, true); Z.show(msg, "ok", "Uploaded. Thank you!"); await load(); }
+        catch (err) { Z.show(msg, "err", err.message); b.disabled = false; b.textContent = "Upload file"; }
+      }));
+      list.querySelectorAll("[data-ln]").forEach((b) => (b.onclick = async () => {
+        const e = rows[b.dataset.ln];
+        try { await Z.api("uploadSubmit", { event_id: e.event_id, link: document.getElementById("l" + b.dataset.ln).value }, true); Z.show(msg, "ok", "Link saved."); await load(); }
+        catch (err) { Z.show(msg, "err", err.message); }
+      }));
+    } catch (e) { if (e.code === "AUTH") return location.replace("login.html?next=upload.html"); list.innerHTML = ""; Z.show(msg, "err", e.message); }
+  }
+  load();
+})();
+
+</script>
+</body>
+</html>

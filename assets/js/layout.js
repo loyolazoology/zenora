@@ -1,10 +1,8 @@
 /* ZENORA 26 | layout.js : shared header and footer. Edit NAV to add pages as they are built. */
 (function () {
   const NAV = [
-    ["events.html", "Events"]
-    // Add as pages are built:
-    // ["schedule.html", "Schedule"], ["results.html", "Results"], ["about-college.html", "College"],
-    // ["about-department.html", "Department"], ["about-association.html", "Association"], ["contact.html", "Contact"]
+    ["events.html", "Events"], ["schedule.html", "Schedule"], ["results.html", "Results"],
+    ["about-college.html", "College"], ["about-department.html", "Department"], ["about-association.html", "Association"], ["contact.html", "Contact"]
   ];
   const here = location.pathname.split("/").pop() || "index.html";
   const loggedIn = !!localStorage.getItem("zenora_token");

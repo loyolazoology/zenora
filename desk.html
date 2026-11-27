@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registration desk | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <h1 class="page-title">Registration desk</h1>
+  <p class="page-sub">On-spot registration. Scan or type the hand tag, fill the details, tick the events. College quotas still apply. One details email goes to the participant.</p>
+  <div id="msg" class="hidden" role="alert"></div>
+  <div id="done" class="card hidden" style="margin-bottom:24px"></div>
+  <form class="form narrow" id="form" novalidate>
+    <fieldset><legend>1. Hand tag</legend>
+      <div class="field"><label for="tag">Tag number</label><input id="tag" placeholder="ZDF26-1001" autocomplete="off"><small>Scan the tag's QR with the camera, or type the number printed on it.</small></div>
+      <p style="margin-bottom:12px"><button class="btn btn-outline btn-sm" type="button" id="scantag">Scan tag with camera</button></p><div id="reader" class="hidden"></div>
+    </fieldset>
+    <fieldset><legend>2. Participant</legend>
+      <div class="field"><label for="name">Full name</label><input id="name"></div>
+      <div class="row"><div class="field"><label for="email">Email</label><input id="email" type="email"></div><div class="field"><label for="phone">Mobile number</label><input id="phone" inputmode="numeric"></div></div>
+      <div class="row"><div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Choose</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div><div class="field"><label for="roll">Roll number</label><input id="roll"></div></div>
+      <div class="row"><div class="field"><label for="level">Level</label><select id="level"><option value="">Choose</option><option value="UG">UG</option><option value="PG">PG</option><option value="Research">Research scholar</option></select></div><div class="field" id="yw"><label for="year">Year</label><select id="year"><option value="">Choose level first</option></select></div></div>
+      <div class="row"><div class="field"><label for="emg">Emergency contact</label><input id="emg" inputmode="numeric"></div><div class="field"><label for="food">Food</label><select id="food"><option value="">Choose</option><option>Vegetarian</option><option>Non-vegetarian</option></select></div></div>
+      <div class="field"><label for="college">College</label><input id="college" list="cl" autocomplete="off"><datalist id="cl"></datalist></div>
+      <div id="nc" class="hidden"><div class="alert alert-warn">College not on the list. Add its details; the admin will verify them.</div>
+        <div class="field"><label for="ncw">Website</label><input id="ncw" placeholder="https://"></div><div class="field"><label for="nce">Official email</label><input id="nce" type="email"></div>
+        <div class="field"><label for="nca">Address</label><textarea id="nca" rows="2"></textarea></div><div class="field"><label for="ncs">Status</label><select id="ncs"><option value="">Choose</option><option>Autonomous</option><option>University</option><option>Non-autonomous</option></select></div></div>
+    </fieldset>
+    <fieldset><legend>3. Events</legend><div id="events"><p>Loading events...</p></div></fieldset>
+    <div><button class="btn btn-forest btn-lg" type="submit" id="submit">Register participant</button></div>
+  </form>
+
+  <form class="form narrow card" id="relink" style="margin-top:36px">
+    <h2 class="h2" style="font-size:1.5rem;margin:0">Lost or damaged tag</h2>
+    <div class="field"><label for="q">Find the participant (name, ID, phone or email)</label><input id="q" autocomplete="off"></div>
+    <div id="found"></div>
+    <div class="field"><label for="newtag">New tag number</label><input id="newtag" placeholder="ZDF26-1050"></div>
+    <div><button class="btn btn-outline" type="submit">Link new tag</button></div>
+  </form>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+
+const NEXT = location.pathname.split("/").pop();
+if (!Z.staffToken()) location.replace("admin.html?next=" + NEXT);
+const A = (a, d) => Z.api(a, d || {}, "staff");
+const $ = (id) => document.getElementById(id);
+function authFail(e) { if (e.code === "AUTH") { location.replace("admin.html?next=" + NEXT); return true; } return false; }
+
+const msg = $("msg"); let colleges = [], events = [], picked = "";
+const YEARS = { UG: [1, 2, 3], PG: [1, 2], Research: [] };
+$("level").onchange = () => { const l = $("level").value, ys = YEARS[l] || []; $("yw").classList.toggle("hidden", l === "Research"); $("year").innerHTML = ys.length ? '<option value="">Choose</option>' + ys.map((y) => `<option value="${y}">Year ${y}</option>`).join("") : '<option value="">Choose level first</option>'; };
+const match = () => colleges.find((c) => c.name.toLowerCase() === $("college").value.trim().toLowerCase());
+$("college").oninput = () => { const v = $("college").value.trim(); $("nc").classList.toggle("hidden", !v || !!match()); };
+async function scanInto(input) {
+  const box = $("reader"); box.classList.remove("hidden");
+  const s = new Html5Qrcode("reader");
+  try { await s.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, async (t) => { input.value = t.split(".")[0].toUpperCase(); try { await s.stop(); } catch (e) {} box.classList.add("hidden"); }, () => {}); }
+  catch (e) { box.classList.add("hidden"); Z.show(msg, "err", "The camera could not start. Type the tag number instead."); }
+}
+$("scantag").onclick = () => scanInto($("tag"));
+function drawEvents() {
+  $("events").innerHTML = events.map((e, i) => {
+    const team = String(e.type).toLowerCase() === "team";
+    return `<div class="opts" style="padding:6px 0;border-bottom:1px solid var(--line)"><label><input type="checkbox" data-e="${i}"> <strong>${Z.esc(e.creative_title || e.name)}</strong> <small>${Z.esc(e.mode)} | ${Z.esc(e.date || "")} ${Z.esc(e.time || "")}${e.max_per_college ? " | max " + e.max_per_college + (team ? " teams" : "") + " per college" : ""}</small></label>
+      ${team ? `<div class="row" style="margin:6px 0 6px 26px"><select data-a="${i}"><option value="create">Create a team</option><option value="join">Join a team</option></select><input data-c="${i}" placeholder="Team code (to join)"></div>` : ""}</div>`;
+  }).join("") || "<p>No events yet.</p>";
+}
+$("form").onsubmit = async (ev) => {
+  ev.preventDefault(); msg.className = "hidden";
+  const typed = $("college").value.trim(), known = match();
+  const chosen = [...document.querySelectorAll("[data-e]:checked")].map((c) => { const i = c.dataset.e, e = events[i], team = String(e.type).toLowerCase() === "team"; return team ? { event_id: e.event_id, action: document.querySelector(`[data-a="${i}"]`).value, code: document.querySelector(`[data-c="${i}"]`).value } : { event_id: e.event_id }; });
+  const d = { tag_id: $("tag").value, name: $("name").value, email: $("email").value, phone: $("phone").value, gender: $("gender").value, roll_no: $("roll").value, level: $("level").value, year: $("year").value, emergency_contact: $("emg").value, food: $("food").value, events: chosen };
+  if (known) d.college_code = known.code; else if (typed) d.new_college = { name: typed, website: $("ncw").value, email: $("nce").value, address: $("nca").value, status: $("ncs").value };
+  const b = $("submit"); b.disabled = true; b.textContent = "Registering...";
+  try {
+    const r = await A("a_deskRegister", d);
+    $("done").classList.remove("hidden");
+    $("done").innerHTML = `<h2 class="h2" style="font-size:1.5rem">${Z.esc(r.name)} is registered</h2><p>ID <strong>${Z.esc(r.user_id)}</strong> | ${Z.esc(r.college)}</p>` +
+      r.results.map((x) => x.ok ? `<div class="alert alert-ok">${Z.esc(x.name)}: ${Z.esc(x.note)}${x.join_code ? " (give this code to teammates: " + Z.esc(x.join_code) + ")" : ""}</div>` : `<div class="alert alert-err">${Z.esc(x.name || x.event_id)}: ${Z.esc(x.error)}</div>`).join("") + `<p>The participant has been emailed all details once. Their hand tag works as their QR.</p>`;
+    $("form").reset(); $("nc").classList.add("hidden"); drawEvents(); window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) { if (!authFail(e)) Z.show(msg, "err", e.message); }
+  b.disabled = false; b.textContent = "Register participant";
+};
+let qt; $("q").oninput = () => { clearTimeout(qt); qt = setTimeout(async () => { try { const r = await A("a_findUser", { q: $("q").value }); $("found").innerHTML = r.map((u) => `<label class="check" style="padding:4px 0"><input type="radio" name="pick" value="${Z.esc(u.user_id)}"> ${Z.esc(u.name)} <small>(${Z.esc(u.user_id)}, ${Z.esc(u.college)})</small></label>`).join(""); } catch (e) { authFail(e); } }, 350); };
+$("relink").onsubmit = async (ev) => {
+  ev.preventDefault(); const p = document.querySelector('[name="pick"]:checked');
+  if (!p) return Z.show(msg, "err", "Pick the participant first.");
+  try { const r = await A("a_relink", { user_id: p.value, new_tag_id: $("newtag").value }); Z.show(msg, "ok", "Done. " + r.new_tag_id + " is now linked to " + r.user_id + ". The old tag no longer works."); $("newtag").value = ""; }
+  catch (e) { if (!authFail(e)) Z.show(msg, "err", e.message); }
+};
+(async () => {
+  try { colleges = await Z.api("colleges"); events = await Z.api("events"); $("cl").innerHTML = colleges.map((c) => `<option value="${Z.esc(c.name)}"></option>`).join(""); drawEvents(); }
+  catch (e) { Z.show(msg, "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

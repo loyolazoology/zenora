@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blank mark sheet | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <div class="no-print"><div id="msg" class="hidden" role="alert"></div><p style="margin-bottom:14px"><button class="btn btn-forest btn-sm" id="print">Print</button> <a class="btn btn-outline btn-sm" href="admin.html">Back to staff portal</a></p></div>
+  <div id="sheet"></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+const NEXT = location.pathname.split("/").pop();
+if (!Z.staffToken()) location.replace("admin.html?next=" + NEXT);
+const A = (a, d) => Z.api(a, d || {}, "staff");
+const $ = (id) => document.getElementById(id);
+function authFail(e) { if (e.code === "AUTH") { location.replace("admin.html?next=" + NEXT); return true; } return false; }
+
+$("print").onclick = () => window.print();
+(async () => {
+  const id = new URLSearchParams(location.search).get("event");
+  try {
+    const d = await A("a_sheet", { event_id: id });
+    if (!d.sheet) return Z.show($("msg"), "err", "Set up the mark sheet for this event first.");
+    const sh = d.sheet, keys = [];
+    for (let r = 1; r <= sh.rounds; r++) sh.criteria.forEach((c) => keys.push({ label: (sh.rounds > 1 ? "R" + r + " " : "") + c.name, max: c.max }));
+    const judges = Array.from({ length: sh.judges }, (_, i) => "Judge " + (i + 1));
+    $("sheet").innerHTML = `<h1 class="display" style="color:var(--forest)">ZENORA 26: ${Z.esc(d.event.creative_title || d.event.name)}</h1><p>${Z.esc(d.event.name)} | ${Z.esc(d.event.venue || "")} | ${Z.esc(d.event.date || "")} ${Z.esc(d.event.time || "")}</p>
+      <div class="table-wrap" style="margin-top:12px"><table class="mtable"><thead><tr><th rowspan="2">No.</th><th rowspan="2">Participant / team</th><th rowspan="2">College</th>${judges.map((j) => `<th colspan="${keys.length}">${j}</th>`).join("")}</tr>
+      <tr>${judges.map(() => keys.map((k) => `<th>${Z.esc(k.label)}<br><small>/${k.max}</small></th>`).join("")).join("")}</tr></thead>
+      <tbody>${d.entries.map((e) => `<tr style="height:38px"><td>${e.no}</td><td>${Z.esc(e.label)}</td><td>${Z.esc(e.college)}</td>${judges.map(() => keys.map(() => "<td></td>").join("")).join("")}</tr>`).join("")}</tbody></table></div>
+      <p style="margin-top:36px">${judges.map((j) => `${j} signature: ____________________`).join("&nbsp;&nbsp;&nbsp;&nbsp;")}</p>`;
+  } catch (e) { if (!authFail(e)) Z.show($("msg"), "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

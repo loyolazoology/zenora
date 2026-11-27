@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the Association | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <h1 class="page-title">Zoologist Association of Loyola College</h1>
+  <p class="page-sub">The student association of the PG and Research Department of Advanced Zoology and Biotechnology. <span id="ay"></span></p>
+  <div class="cards3">
+    <div class="card"><h3>Research excellence</h3><p>Modern laboratories for molecular biology, biotechnology, environmental science and wildlife research, open to curious students.</p></div>
+    <div class="card"><h3>Environmental stewardship</h3><p>Nature camps, workshops and field symposia that build awareness of biodiversity conservation.</p></div>
+    <div class="card"><h3>Community of scientists</h3><p>A close community of UG, PG and research students guided by experienced faculty.</p></div>
+    <div class="card"><h3>Student leadership</h3><p>Annual symposia, intercollegiate competitions and cultural events that build teamwork and scientific temperament.</p></div>
+  </div>
+  <div class="card" style="margin-top:24px" id="year-card"><h2 class="h2" style="font-size:1.6rem;margin-bottom:6px" id="yname">ZENORA 26</h2><p id="ytheme" style="font-style:italic"></p><p id="ydesc" style="margin-top:8px;white-space:pre-line"></p></div>
+  <h2 class="h2" style="margin-top:40px">Leadership</h2>
+  <div class="people" id="leaders"><p>Loading...</p></div>
+  <h2 class="h2" style="margin-top:36px">Executive team</h2>
+  <div class="people" id="team"></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+(async function () {
+  const S1 = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwAvYB7vN6-3QMgpP8ZLBBcfTz1s_Nq3F4BCifEPpIuZTaWy5pvb33N7RMCPyWGW_rJDv6xsPC2p4d/pub?gid=0&single=true&output=csv";
+  const S2 = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTwAvYB7vN6-3QMgpP8ZLBBcfTz1s_Nq3F4BCifEPpIuZTaWy5pvb33N7RMCPyWGW_rJDv6xsPC2p4d/pub?gid=542552535&single=true&output=csv";
+  const $ = (id) => document.getElementById(id);
+  const img = (u) => { u = (u || "").trim(); if (!u) return ""; const m = u.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{25,})/); return m ? "https://lh3.googleusercontent.com/d/" + m[1] + "?sz=w400" : u; };
+  const ini = (n) => (n || "?").split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase();
+  const card = (m) => { const p = img(m["Photo URL"]); return `<div class="person"><div class="ph">${p ? `<img src="${Z.esc(p)}" alt="${Z.esc(m.Name)}" loading="lazy" onerror="this.remove()">` : ""}${Z.esc(ini(m.Name))}</div><div class="b"><h3>${Z.esc(m.Name)}</h3><div class="d">${Z.esc(m.Position)}</div><p>${Z.esc([m.Class, m["Dept No"]].filter(Boolean).join(" | "))}</p></div></div>`; };
+  function csv(text) {   // small CSV reader that understands quotes
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+      else if (c === '"') q = true; else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    const head = rows.shift() || [];
+    return rows.filter((r) => r.some(Boolean)).map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] || "").trim()])));
+  }
+  try {
+    const [a, b] = await Promise.all([fetch(S1).then((r) => r.text()), fetch(S2).then((r) => r.text())]);
+    const members = csv(a), info = csv(b), latest = info[info.length - 1] || {};
+    const ay = latest["Academic Year"] || "";
+    if (ay) $("ay").textContent = "Academic year " + ay + ".";
+    if (latest["ZALC Name"]) $("yname").textContent = latest["ZALC Name"];
+    $("ytheme").textContent = latest["Theme"] ? "Theme: " + latest["Theme"] : "";
+    $("ydesc").textContent = (latest["Description"] || "").replace(/\\n/g, "\n");
+    const cur = members.filter((m) => m["Academic Year"] === ay && m.Name);
+    const isLead = (m) => /head|president|vice/i.test(m.Position);
+    const order = (m) => ["head", "president", "vice"].findIndex((k) => m.Position.toLowerCase().includes(k));
+    $("leaders").innerHTML = cur.filter(isLead).sort((x, y) => order(x) - order(y)).map(card).join("") || "<p>Coming soon.</p>";
+    $("team").innerHTML = cur.filter((m) => !isLead(m)).map(card).join("");
+  } catch (e) { $("leaders").innerHTML = "<p>The team list could not be loaded right now.</p>"; }
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <h1 class="page-title">Schedule</h1>
+  <p class="page-sub no-print">Competition timings and programme. Venues and times can change; please check this page again before the day.</p>
+  <div class="chips no-print" id="chips" role="group" aria-label="Filter"></div>
+  <p class="no-print" style="margin-bottom:18px"><button class="btn btn-outline btn-sm" id="by" aria-pressed="false">Group by venue</button> <button class="btn btn-forest btn-sm" id="print">Print schedule</button></p>
+  <div id="msg" class="hidden" role="alert"></div>
+  <div id="list"><p>Loading...</p></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+(async function () {
+  const list = document.getElementById("list"), chips = document.getElementById("chips");
+  let items = [], filter = "All", byVenue = false;
+  const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : 0; };
+  const hm = (m) => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const row = (i) => `<div class="sched-row ${i.kind === "program" ? "prog" : ""}"><div class="t">${Z.esc(i.start || "")}${i.end ? " to " + Z.esc(i.end) : ""}</div><div><strong>${Z.esc(i.title)}</strong>${i.kind === "event" ? `<br><small>${Z.esc(i.mode)} | ${Z.esc(i.type)}</small>` : ""}</div><div class="v">${Z.esc(i.venue || "")}</div></div>`;
+  function draw() {
+    const shown = items.filter((i) => filter === "All" || (filter === "Programme" ? i.kind === "program" : i.mode === filter));
+    if (!shown.length) { list.innerHTML = "<p>The schedule will be published here soon.</p>"; return; }
+    let html = "";
+    if (!byVenue) {
+      [...new Set(shown.map((i) => i.date))].sort().forEach((d) => {
+        html += `<h2 class="sched-day">${Z.esc(d ? Z.fmtDate(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Date to be announced")}</h2>` + shown.filter((i) => i.date === d).sort((a, b) => toMin(a.start) - toMin(b.start)).map(row).join("");
+      });
+    } else {
+      [...new Set(shown.map((i) => i.venue || "Venue to be announced"))].sort().forEach((v) => {
+        html += `<h2 class="sched-day">${Z.esc(v)}</h2>` + shown.filter((i) => (i.venue || "Venue to be announced") === v).sort((a, b) => (a.date + String(1000 + toMin(a.start))).localeCompare(b.date + String(1000 + toMin(b.start)))).map((i) => row({ ...i, start: (i.date ? Z.fmtDate(i.date, { day: "numeric", month: "short" }) + ", " : "") + (i.start || "") })).join("");
+      });
+    }
+    list.innerHTML = html;
+  }
+  function drawChips() {
+    const modes = ["All", ...new Set(items.filter((i) => i.kind === "event").map((i) => i.mode)), ...(items.some((i) => i.kind === "program") ? ["Programme"] : [])];
+    chips.innerHTML = modes.map((m) => `<button class="chip" aria-pressed="${m === filter}" data-m="${Z.esc(m)}">${Z.esc(m)}</button>`).join("");
+    chips.querySelectorAll("button").forEach((b) => (b.onclick = () => { filter = b.dataset.m; drawChips(); draw(); }));
+  }
+  document.getElementById("print").onclick = () => window.print();
+  document.getElementById("by").onclick = (e) => { byVenue = !byVenue; e.target.setAttribute("aria-pressed", byVenue); e.target.textContent = byVenue ? "Group by day" : "Group by venue"; draw(); };
+  try {
+    const s = await Z.api("schedule");
+    items = [...s.events.map((e) => ({ ...e, end: e.start ? hm(toMin(e.start) + (e.duration_min || 60)) : "" })), ...s.program];
+    drawChips(); draw();
+  } catch (e) { list.innerHTML = ""; Z.show(document.getElementById("msg"), "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

@@ -18,6 +18,14 @@
   <h1 class="page-title">My dashboard</h1>
   <div id="msg" class="hidden" role="alert"></div>
   <div id="notes"></div>
+  <div class="card" style="margin-bottom:24px">
+    <h2 class="h2" style="font-size:1.6rem;margin-bottom:6px">Complete your registration</h2>
+    <p>When you have chosen all your events, press the button. You will see all your final details (ID, QR pass, events, team code, WhatsApp groups) on one page, and we email them to you once.</p>
+    <p style="margin-top:12px"><button class="btn btn-forest" id="complete">Complete registration</button>
+      <a class="btn btn-outline" href="final.html">View my details</a>
+      <a class="btn btn-outline" href="upload.html">Upload entries</a>
+      <a class="btn btn-outline" href="feedback.html">Feedback</a></p>
+  </div>
   <div class="dash-grid">
     <aside class="card pass" aria-label="Your pass">
       <p>Participant ID</p>
@@ -92,7 +100,7 @@
         if (t.incomplete) teamHtml += `<br><small style="color:var(--danger)">Needs at least ${t.min_team} members</small>`;
       }
       const cancelLabel = t ? (t.is_leader ? "Cancel team" : "Leave team") : "Cancel";
-      return `<tr><td class="${cancelled ? "status-cancelled" : ""}"><strong>${Z.esc(r.creative_title || r.name)}</strong><br><small>${Z.esc(r.mode)}${cancelled ? " (cancelled)" : ""}</small>${cancelled ? "" : teamHtml}</td>
+      return `<tr><td class="${cancelled ? "status-cancelled" : ""}"><strong>${Z.esc(r.creative_title || r.name)}</strong><br><small>${Z.esc(r.mode)}${cancelled ? (r.team_cancelled ? " (team cancelled by the leader)" : " (cancelled)") : ""}</small>${cancelled ? "" : teamHtml}</td>
         <td>${Z.esc(when)}</td><td>${Z.esc(r.venue)}</td>
         <td>${cancelled ? "" : (r.whatsapp_link ? `<a class="btn btn-outline btn-sm" href="${Z.esc(r.whatsapp_link)}" target="_blank" rel="noopener">WhatsApp</a> ` : "") + `<button class="btn btn-danger btn-sm" data-c="${Z.esc(r.reg_id)}" data-leader="${t && t.is_leader ? 1 : 0}">${cancelLabel}</button>`}</td></tr>`;
     }).join("");
@@ -105,6 +113,11 @@
   try { me = await Z.api("me", {}, true); paint(); await regs(); }
   catch (e) { if (e.code === "AUTH") return location.replace("login.html?next=dashboard.html"); Z.show(msg, "err", e.message); }
 
+  $("complete").onclick = async () => {
+    $("complete").disabled = true;
+    try { await Z.api("registrationComplete", {}, true); location.href = "final.html?sent=1"; }
+    catch (e) { Z.show(msg, "err", e.message); $("complete").disabled = false; }
+  };
   $("pform").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     try {

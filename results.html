@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <h1 class="page-title">Results</h1>
+  <div id="msg" class="hidden" role="alert"></div>
+  <div id="body"><p>Loading...</p></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+(async function () {
+  const body = document.getElementById("body");
+  const ord = ["", "1st", "2nd", "3rd"];
+  try {
+    const r = await Z.api("results");
+    if (!r.visible || !r.events.length) { body.innerHTML = '<div class="card"><p>Results will appear here once they are announced at the festival. Please check back soon.</p></div>'; return; }
+    let html = "";
+    if (r.champion) {
+      const w = r.champion.winner, ru = r.champion.runner_up;
+      html += `<div class="champ"><div class="card"><p>Overall Winner</p><p class="big">${Z.esc(w.college)}</p><p>${w.points} points</p></div>` +
+        (ru ? `<div class="card"><p>Overall Runner-up</p><p class="big">${Z.esc(ru.college)}</p><p>${ru.points} points</p></div>` : "") + "</div>";
+    }
+    html += '<div class="podium">' + r.events.map((e) => `<div class="card"><h2 style="font-size:1.35rem;color:var(--forest)">${Z.esc(e.creative_title || e.name)}</h2><p style="color:var(--muted);margin-bottom:8px">${Z.esc(e.name)} | ${Z.esc(e.mode)}</p>` +
+      e.winners.map((w) => `<div class="win"><div class="p">${ord[w.position]}</div><strong>${Z.esc(w.label)}</strong><small>${Z.esc(w.college)}</small></div>`).join("") + "</div>").join("") + "</div>";
+    body.innerHTML = html;
+  } catch (e) { body.innerHTML = ""; Z.show(document.getElementById("msg"), "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scanner | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <h1 class="page-title">Scanner</h1>
+  <div id="msg" class="hidden" role="alert"></div>
+  <div class="scanbox">
+    <div class="row">
+      <div class="field"><label for="type">What are you scanning?</label><select id="type"><option value="day">Day entry</option><option value="event">An event</option><option value="valedictory">Valedictory</option></select></div>
+      <div class="field hidden" id="evw"><label for="ev">Event</label><select id="ev"></select></div>
+    </div>
+    <p style="margin-bottom:12px"><button class="btn btn-forest" id="start">Start camera</button> <button class="btn btn-outline hidden" id="stop">Stop camera</button></p>
+    <div id="reader"></div>
+    <div id="res" role="status" aria-live="polite"></div>
+    <details class="card" style="margin:14px 0"><summary style="font-weight:700;cursor:pointer">No camera or weak internet? Enter ID and backup code</summary>
+      <form id="manual" class="form" style="margin-top:12px"><div class="row"><div class="field"><label for="mid">Participant ID</label><input id="mid" placeholder="ZDF26-0001" autocomplete="off"></div><div class="field"><label for="mcode">Backup code</label><input id="mcode" maxlength="5" autocomplete="off" placeholder="5 characters"></div></div><button class="btn btn-outline" type="submit">Mark present</button></form></details>
+    <p>Scanned this session: <strong id="cnt">0</strong></p>
+    <div id="recent"></div>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+
+const NEXT = location.pathname.split("/").pop();
+if (!Z.staffToken()) location.replace("admin.html?next=" + NEXT);
+const A = (a, d) => Z.api(a, d || {}, "staff");
+const $ = (id) => document.getElementById(id);
+function authFail(e) { if (e.code === "AUTH") { location.replace("admin.html?next=" + NEXT); return true; } return false; }
+
+let scanner = null, busy = false, last = "", lastAt = 0, count = 0;
+const msg = $("msg"), res = $("res");
+function beep(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(); o.frequency.value = ok ? 880 : 220; o.connect(c.destination); o.start(); setTimeout(() => { o.stop(); c.close(); }, ok ? 120 : 350); if (navigator.vibrate) navigator.vibrate(ok ? 60 : [120, 60, 120]); } catch (e) {} }
+function show(kind, html) { res.innerHTML = `<div class="scanres ${kind}">${html}</div>`; }
+function payload(extra) { return { type: $("type").value, event_id: $("ev").value, ...extra }; }
+async function send(extra) {
+  if (busy) return; busy = true;
+  try {
+    const r = await A("a_scan", payload(extra));
+    if (r.problem) { show("bad", `<b>${Z.esc(r.problem)}</b>`); beep(false); }
+    else if (r.duplicate) { show("dup", `<b>Already marked: ${Z.esc(r.name)}</b>${Z.esc(r.college)}<br>First scanned ${Z.esc(String(r.first_time).replace("T", " "))}. Possible repeat or shared QR.`); beep(false); }
+    else { show("good", `<b>${Z.esc(r.name)}</b>${Z.esc(r.user_id)} | ${Z.esc(r.college)}<br>${Z.esc(r.level)} ${Z.esc(r.year)}${r.event ? " | " + Z.esc(r.event) : ""}`); beep(true); count++; $("cnt").textContent = count; $("recent").insertAdjacentHTML("afterbegin", `<div class="sched-row"><div class="t">${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</div><div>${Z.esc(r.name)}</div><div class="v">${Z.esc(r.user_id)}</div></div>`); }
+  } catch (e) { if (authFail(e)) return; show("bad", `<b>${Z.esc(e.message)}</b>`); beep(false); }
+  busy = false;
+}
+async function onText(text) { if (text === last && Date.now() - lastAt < 4000) return; last = text; lastAt = Date.now(); await send({ qr: text }); }
+$("type").onchange = () => $("evw").classList.toggle("hidden", $("type").value !== "event");
+$("start").onclick = async () => {
+  try {
+    scanner = new Html5Qrcode("reader");
+    await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 240 } }, onText, () => {});
+    $("start").classList.add("hidden"); $("stop").classList.remove("hidden");
+  } catch (e) { Z.show(msg, "err", "The camera could not start. Allow camera access, or use the ID and backup code below."); }
+};
+$("stop").onclick = async () => { try { await scanner.stop(); } catch (e) {} $("stop").classList.add("hidden"); $("start").classList.remove("hidden"); };
+$("manual").onsubmit = (e) => { e.preventDefault(); send({ manual: true, user_id: $("mid").value, code: $("mcode").value }); $("mid").value = ""; $("mcode").value = ""; };
+(async () => {
+  try {
+    const evs = await A("a_myEvents");
+    $("ev").innerHTML = evs.length ? evs.map((e) => `<option value="${Z.esc(e.event_id)}">${Z.esc((e.creative_title || e.name) + " (" + (e.venue || "") + ")")}</option>`).join("") : '<option value="">No events assigned to you</option>';
+  } catch (e) { if (!authFail(e)) Z.show(msg, "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

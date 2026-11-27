@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My QR pass | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap narrow" style="text-align:center">
+  <div id="msg" class="hidden" role="alert"></div>
+  <div id="card" class="card hidden">
+    <p>ZENORA 26 participant pass</p>
+    <p class="final-id" id="uid"></p>
+    <div id="qr" style="display:inline-block;background:#fff;padding:12px;border:3px solid var(--amber);border-radius:12px;margin:14px 0"></div>
+    <p id="who" style="font-weight:700;font-size:1.2rem"></p>
+    <p id="college" style="color:var(--muted)"></p>
+    <p style="margin-top:8px">Backup code: <strong id="code"></strong></p>
+    <p style="margin-top:12px;font-size:.9rem;color:var(--muted)">Show this to the volunteer for entry and at each event. Please do not share it.</p>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const t = new URLSearchParams(location.search).get("t");
+  try {
+    const p = await Z.api("pass", { token: t });
+    $("uid").textContent = p.user_id; $("who").textContent = p.name; $("code").textContent = p.qr_code;
+    $("college").textContent = [p.college_name, p.level + (p.year ? " year " + p.year : "")].join(", ");
+    new QRCode($("qr"), { text: p.qr, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+    $("card").classList.remove("hidden");
+  } catch (e) { Z.show($("msg"), "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

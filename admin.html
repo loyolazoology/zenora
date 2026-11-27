@@ -37,6 +37,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/layout.js"></script>
+<script src="assets/js/admin-more.js"></script>
 <script>
 
 (function () {
@@ -192,7 +193,7 @@
 
   async function tStaff() {
     let rows = await A("a_staff");
-    const SPEC = [{ k: "name", l: "Name" }, { k: "email", l: "Email (login)", t: "email" }, { k: "role", l: "Role", t: "select", o: ["admin", "association", "faculty", "volunteer", "desk", "super_admin"] },
+    const SPEC = [{ k: "name", l: "Name" }, { k: "email", l: "Email (login)", t: "email" }, { k: "role", l: "Role", t: "select", o: ["admin", "dept_secretary", "association", "faculty", "volunteer", "desk", "super_admin"] },
       { k: "active", l: "Active", t: "select", o: TF }, { k: "password", l: "Password", t: "text", s: "Required for a new person (a temporary one). Leave blank to keep the current password." }];
     function draw() {
       panel.innerHTML = `<p style="margin-bottom:12px"><button class="btn btn-forest btn-sm" id="add">Add staff</button></p><div id="editor"></div>` +
@@ -228,6 +229,7 @@
 
   const TABS = { overview: ["Overview", tOverview], colleges: ["Colleges", tColleges], secretaries: ["Cultural Secretaries", tSecretaries], events: ["Events", tEvents], participants: ["Participants", tParticipants],
     rosters: ["Event lists", tRosters], mail: ["Email", tMail], settings: ["Settings", tSettings], staff: ["Staff", tStaff], permissions: ["Permissions", tPerms] };
+  if (window.ZADMIN_EXTRA) Object.assign(TABS, window.ZADMIN_EXTRA({ A, table, csv, formHtml, readForm, ok, bad, TF, E, $, panel }));
 
   function drawTabs() {
     $("tabs").innerHTML = mods.filter((m) => TABS[m]).map((m) => `<button class="chip" role="tab" aria-pressed="${m === current}" data-t="${m}">${TABS[m][0]}</button>`).join("");
@@ -242,18 +244,19 @@
     $("login").classList.add("hidden"); $("app").classList.remove("hidden");
     open(mods.includes(current) ? current : mods[0]);
   }
+  function goNext() { const n = new URLSearchParams(location.search).get("next"); if (n && /^[a-z0-9-]+\.html$/.test(n) && n !== "admin.html") { location.href = n; return true; } return false; }
   function showLogin() { $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
 
   $("login").addEventListener("submit", async (e) => {
     e.preventDefault(); msg.className = "hidden";
-    try { const r = await Z.api("staffLogin", { email: $("a-email").value, password: $("a-pass").value }); Z.setStaffToken(r.token); $("a-pass").value = ""; showApp(r); }
+    try { const r = await Z.api("staffLogin", { email: $("a-email").value, password: $("a-pass").value }); Z.setStaffToken(r.token); $("a-pass").value = ""; if (goNext()) return; showApp(r); }
     catch (err) { bad(err); }
   });
   $("a-out").onclick = () => { Z.clearStaffToken(); location.reload(); };
 
   (async () => {
     if (!Z.staffToken()) return;
-    try { showApp(await A("a_me")); } catch (e) { showLogin(); }
+    try { const me = await A("a_me"); if (goNext()) return; showApp(me); } catch (e) { showLogin(); }
   })();
 })();
 

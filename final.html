@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My registration details | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <div class="no-print">
+    <h1 class="page-title">My registration details</h1>
+    <div id="msg" class="hidden" role="alert"></div>
+  </div>
+  <div id="content" class="hidden">
+    <div class="card" style="margin-bottom:22px">
+      <div class="final-top">
+        <div id="qr" style="background:#fff;padding:12px;border:3px solid var(--amber);border-radius:12px;width:max-content" aria-label="Your QR pass"></div>
+        <div>
+          <p>Participant ID</p>
+          <p class="final-id" id="uid"></p>
+          <p id="who" style="font-weight:600;font-size:1.15rem;margin-top:6px"></p>
+          <p id="college" style="color:var(--muted)"></p>
+          <p style="margin-top:8px">Backup code: <strong id="code"></strong> <small style="color:var(--muted)">(for the volunteer if the QR cannot be scanned)</small></p>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:22px"><h2 class="h2" style="font-size:1.5rem;margin-bottom:8px">When and where</h2><p id="fest"></p></div>
+    <div class="card" style="margin-bottom:22px"><h2 class="h2" style="font-size:1.5rem;margin-bottom:8px">My events</h2><div id="events"></div></div>
+    <div id="warns"></div>
+    <div class="card no-print" style="margin-bottom:22px">
+      <p id="mailnote"></p>
+      <p style="margin-top:12px"><button class="btn btn-forest" id="print">Print these details</button>
+        <button class="btn btn-outline" id="mail">Email me these details</button>
+        <a class="btn btn-outline" href="dashboard.html">Back to dashboard</a></p>
+    </div>
+    <p style="color:var(--muted)">Please carry your college ID card. Show the QR at entry, at each event and at the valedictory.</p>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+
+(async function () {
+  if (!Z.requireLogin()) return;
+  const $ = (id) => document.getElementById(id), msg = $("msg");
+  let data;
+  function paint() {
+    const u = data.user;
+    $("uid").textContent = u.user_id; $("who").textContent = u.name; $("code").textContent = u.qr_code;
+    $("college").textContent = [u.college_name, u.level + (u.year ? " year " + u.year : "")].join(", ");
+    $("qr").innerHTML = ""; new QRCode($("qr"), { text: u.qr, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+    $("fest").innerHTML = "<strong>" + Z.esc(data.festival.date_text) + "</strong><br>" + Z.esc(data.festival.venue);
+    $("events").innerHTML = data.events.length ? data.events.map((e) => {
+      let x = "";
+      if (e.team) {
+        x += `<br><small>Team of ${e.team.size}: ${e.team.members.map(Z.esc).join(", ")}</small>`;
+        if (e.team.is_leader) x += `<br><small>Team code (share only with teammates from your college): <strong>${Z.esc(e.team.join_code)}</strong></small>`;
+        if (e.team.incomplete) x += `<br><small style="color:var(--danger)">Needs at least ${e.team.min_team} members</small>`;
+      }
+      if (e.upload_note) x += `<br><small>${Z.esc(e.upload_note)} <a href="upload.html">Open upload page</a></small>`;
+      return `<div class="sched-row"><div class="t">${Z.esc(e.date_text)}<br>${Z.esc(e.time)}</div><div><strong>${Z.esc(e.creative_title || e.name)}</strong><br><small>${Z.esc(e.name)} | ${Z.esc(e.mode)}</small>${x}</div>
+        <div class="v">${Z.esc(e.venue)}${e.whatsapp_link ? `<br><a href="${Z.esc(e.whatsapp_link)}" target="_blank" rel="noopener">WhatsApp group</a>` : ""}</div></div>`;
+    }).join("") : "<p>You have not registered for any event yet. <a href='events.html'>Browse events</a></p>";
+    $("warns").innerHTML = data.warnings.map((w) => `<div class="alert alert-warn">${Z.esc(w)}</div>`).join("") + data.notes.map((n) => `<p style="margin-bottom:8px;color:var(--muted)">${Z.esc(n)}</p>`).join("");
+    const left = Math.max(0, 3 - data.final_mail_count);
+    $("mailnote").textContent = data.final_mail_count ? `These details were emailed to ${u.email}.` : `When everything looks right, press "Email me these details". You get one email with all of this.`;
+    $("mail").classList.toggle("hidden", !data.events.length);
+  }
+  $("print").onclick = () => window.print();
+  $("mail").onclick = async () => {
+    $("mail").disabled = true;
+    try { data = await Z.api("registrationComplete", {}, true); paint(); Z.show(msg, "ok", "Done. One email with all your details has been sent to " + data.user.email + "."); }
+    catch (e) { Z.show(msg, "err", e.message); }
+    $("mail").disabled = false;
+  };
+  try {
+    data = await Z.api("registrationSummary", {}, true);
+    $("content").classList.remove("hidden"); paint();
+    if (new URLSearchParams(location.search).get("sent")) Z.show(msg, "ok", "Your registration is complete. One email with all these details has been sent to " + data.user.email + ".");
+  } catch (e) { if (e.code === "AUTH") return location.replace("login.html?next=final.html"); Z.show(msg, "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

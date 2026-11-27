@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print tags | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <div class="no-print"><h1 class="page-title">Print hand tags</h1>
+    <div id="msg" class="hidden" role="alert"></div>
+    <p style="margin-bottom:12px"><label class="check" style="display:inline-flex"><input type="checkbox" id="onlyfree" checked> Only tags not yet linked</label> <button class="btn btn-forest btn-sm" id="print">Print</button> <a class="btn btn-outline btn-sm" href="admin.html">Back to staff portal</a></p>
+    <p class="page-sub">Print on card stock and cut along the dotted lines. Each QR is unique to its tag.</p></div>
+  <div class="tagsheet" id="sheet"></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+
+const NEXT = location.pathname.split("/").pop();
+if (!Z.staffToken()) location.replace("admin.html?next=" + NEXT);
+const A = (a, d) => Z.api(a, d || {}, "staff");
+const $ = (id) => document.getElementById(id);
+function authFail(e) { if (e.code === "AUTH") { location.replace("admin.html?next=" + NEXT); return true; } return false; }
+
+let tags = [];
+function draw() {
+  const list = tags.filter((t) => !$("onlyfree").checked || t.status === "free");
+  $("sheet").innerHTML = list.map((t, i) => `<div class="tagcell"><small>ZENORA 26</small><div id="q${i}" style="display:inline-block;margin:4px 0"></div><b>${Z.esc(t.tag_id)}</b></div>`).join("");
+  list.forEach((t, i) => new QRCode(document.getElementById("q" + i), { text: t.qr, width: 96, height: 96, correctLevel: QRCode.CorrectLevel.M }));
+}
+$("onlyfree").onchange = draw; $("print").onclick = () => window.print();
+(async () => { try { tags = await A("a_tags"); draw(); } catch (e) { if (!authFail(e)) Z.show($("msg"), "err", e.message); } })();
+
+</script>
+</body>
+</html>

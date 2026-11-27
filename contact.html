@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap">
+  <h1 class="page-title">Contact</h1>
+  <p class="page-sub">Questions about registration, events or the venue? Reach the right person below.</p>
+  <div class="cards3" id="people"></div>
+  <div class="card" style="margin-top:24px">
+    <h2 class="h2" style="font-size:1.5rem;margin-bottom:8px">PG &amp; Research Department of Advanced Zoology and Biotechnology</h2>
+    <p>Loyola College (Autonomous), Sterling Road, Nungambakkam, Chennai 600 034, Tamil Nadu, India</p>
+    <p style="margin-top:8px">Phone: <a href="tel:+914428178200">+91 44 2817 8200</a>, extension 331 (Department office)<br>
+    Festival email: <a href="mailto:events.loyolazoology@gmail.com">events.loyolazoology@gmail.com</a><br>
+    Department email: <a href="mailto:loyolacollegezoology@gmail.com">loyolacollegezoology@gmail.com</a><br>
+    Head of Department: <a href="mailto:hodzoology@loyolacollege.edu">hodzoology@loyolacollege.edu</a></p>
+  </div>
+  <div class="map" style="margin-top:24px"><iframe title="Map of the department" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Loyola%20College%20Department%20of%20Advanced%20Zoology%20and%20Biotechnology%20Chennai&output=embed"></iframe></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+(async function () {
+  const box = document.getElementById("people");
+  try {
+    const rows = await Z.api("contacts");
+    box.innerHTML = rows.length ? rows.map((c) => `<div class="card"><p style="color:var(--emerald);font-weight:600">${Z.esc(c.role)}</p><h3 style="font-size:1.2rem">${Z.esc(c.name)}</h3>
+      ${c.phone ? `<p><a href="tel:${Z.esc(c.phone)}">${Z.esc(c.phone)}</a></p>` : ""}${c.email ? `<p><a href="mailto:${Z.esc(c.email)}">${Z.esc(c.email)}</a></p>` : ""}</div>`).join("") : "";
+  } catch (e) { /* contact cards are optional */ }
+})();
+
+</script>
+</body>
+</html>
