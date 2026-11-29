@@ -9,46 +9,576 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/zenora.css">
+<style>
+/* ===== ZENORA home page effects. Everything is scoped to .zx so other pages are not affected. ===== */
+.zx{--night:#07201a;--forest:#0f3d2e;--leaf:#7bd88f;--amber:#ffbe55;--cream:#fbf6ea;--ink:#12251e;--soft:#52665d;overflow-x:hidden}
+.zx .hidden{display:none!important}
+.zx main{background:var(--cream);color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+
+/* Scroll progress and back to top */
+.zx-progress{position:fixed;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--leaf),var(--amber));transform-origin:0 50%;transform:scaleX(0);z-index:1000;pointer-events:none}
+.zx-top{position:fixed;right:18px;bottom:18px;width:48px;height:48px;border-radius:50%;border:0;background:var(--forest);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 8px 24px #0005;opacity:0;visibility:hidden;transform:translateY(16px);transition:.3s;z-index:999}
+.zx-top.show{opacity:1;visibility:visible;transform:none}
+
+/* Hero */
+.zx .hero{position:relative;isolation:isolate;overflow:hidden;margin:0;max-width:none;padding:clamp(48px,7vw,96px) 0 0;color:#fff;background:radial-gradient(900px 600px at 85% 20%,#1d6b4c99,transparent 70%),radial-gradient(700px 500px at 5% 90%,#7a571c66,transparent 70%),var(--night)}
+.zx .hero::before{content:"";position:absolute;inset:-30%;z-index:-2;background:conic-gradient(from 0deg,transparent,#3fbf7f22,transparent 30%,#ffbe551c,transparent 65%);animation:zx-spin 28s linear infinite}
+.zx-particles{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.zx .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,72px);align-items:center}
+.zx .hero-grid>*{min-width:0}
+.zx .hero-kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid #ffffff33;border-radius:99px;background:#ffffff10;color:#d9f5df;font-size:.85rem;font-weight:600;margin:0 0 18px}
+.zx .hero-kicker::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--leaf);animation:zx-ping 2s infinite}
+.zx .hero-title{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(2.9rem,7.2vw,6.2rem);line-height:1;letter-spacing:-.02em;margin:0 0 16px;color:#fff;white-space:nowrap}
+.zx .zx-letter{display:inline-block;animation:zx-drop .8s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*70ms)}
+.zx .hero-year{display:inline-block;margin-left:.18em;font-style:italic;background:linear-gradient(100deg,#ffbe55 20%,#fff3c4 40%,#7bd88f 60%,#ffbe55 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em;animation:zx-shine 5s linear infinite}
+.zx .hero-tagline{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:clamp(1.25rem,2.4vw,1.75rem);color:#fff;margin:0 0 10px}
+.zx .hero-theme{color:#bfe3c9;margin:0 0 28px}
+.zx .hero-actions{display:flex;flex-wrap:wrap;gap:14px}
+.zx main .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;padding:15px 28px;border-radius:99px;font-weight:700;text-decoration:none;transition:transform .2s,box-shadow .3s,background .3s}
+.zx .hero .btn-forest,.zx-final .btn-forest{background:linear-gradient(120deg,#ffbe55,#ffd98a);border:2px solid transparent;color:#1d1503;box-shadow:0 10px 30px #ffbe5544}
+.zx .btn-forest:hover{box-shadow:0 14px 40px #ffbe5588}
+.zx .btn-forest::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,#fffc,transparent);transform:skewX(-20deg);animation:zx-sweep 3.5s ease-in-out infinite}
+.zx .hero .btn-outline,.zx-final .btn-outline{border:2px solid #ffffff66;color:#fff;background:#ffffff0d}
+.zx .hero .btn-outline:hover,.zx-final .btn-outline:hover{background:#ffffff22;border-color:#fff}
+.zx a:focus-visible,.zx button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.zx-ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffffffaa;pointer-events:none;animation:zx-ripple .7s ease-out forwards}
+.zx .hero-note{margin:16px 0 0;color:#ffe2ad;font-weight:600}
+.zx .hero .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:34px 0 0;padding:0;border:0}
+.zx .hero .facts>div{padding:14px 16px;border-radius:16px;background:#ffffff0f;border:1px solid #ffffff22;transition:.3s}
+.zx .hero .facts>div:hover{transform:translateY(-4px);border-color:var(--leaf)}
+.zx .hero .facts dt{color:var(--amber);font-size:.8rem;font-weight:700;margin-bottom:4px}
+.zx .hero .facts dd{margin:0;color:#fff;font-size:.95rem}
+.zx .facts-sub{display:block;color:var(--leaf);font-size:.85rem}
+
+/* Live countdown */
+.zx-clock{display:flex;gap:10px;margin-top:22px}
+.zx-clock div{min-width:72px;text-align:center;padding:10px 6px;border-radius:14px;background:#00000040;border:1px solid #ffbe5555}
+.zx-clock b{display:block;font-family:Fraunces,serif;font-size:1.8rem;font-variant-numeric:tabular-nums;color:#fff}
+.zx-clock span{font-size:.75rem;color:#bfe3c9}
+
+/* Artwork */
+.zx .hero-art{position:relative;margin:0;perspective:1000px}
+.zx-tilt{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out;animation:zx-float 7s ease-in-out infinite}
+.zx .hero-art img{display:block;width:100%;height:auto;border-radius:28px;border:6px solid #ffffff1f;box-shadow:0 30px 70px #0008;background:#fff}
+.zx-orbit{position:absolute;inset:-5%;border:1.5px dashed #7bd88f55;border-radius:50%;z-index:-1;animation:zx-spin 40s linear infinite}
+.zx-orbit::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--amber);box-shadow:0 0 20px var(--amber);top:14%;left:13%}
+
+/* DNA helix */
+.zx .helix{display:block;width:100%;height:56px;margin-top:48px}
+.zx .helix path{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.zx .helix-a{stroke:var(--leaf)}
+.zx .helix-b{stroke:var(--amber)}
+.zx .helix-rungs line{stroke:#ffffff55;stroke-width:2;vector-effect:non-scaling-stroke}
+
+/* Ribbon */
+.zx-ribbon{overflow:hidden;background:var(--amber);color:#1d1503;padding:14px 0;font:700 1.15rem Fraunces,serif;white-space:nowrap}
+.zx-track{display:flex;width:max-content;animation:zx-marquee 30s linear infinite}
+.zx-ribbon:hover .zx-track{animation-play-state:paused}
+.zx-track span::after{content:"◆";margin:0 28px}
+
+/* Shared section styles */
+.zx .h2{font-family:Fraunces,Georgia,serif;font-size:clamp(2rem,4vw,3rem);line-height:1.15;color:var(--forest);margin:0 0 28px}
+.zx .h2::after{content:"";display:block;width:72px;height:5px;margin-top:12px;border-radius:9px;background:linear-gradient(90deg,var(--leaf),var(--amber))}
+
+/* Stats */
+.zx .stats{background:transparent;border:0;padding:44px 0}
+.zx .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.zx .stats-row p{margin:0;padding:26px 14px;text-align:center;border-radius:22px;background:#fff;box-shadow:0 14px 40px #0f3d2e18}
+.zx .stats-row strong{display:block;font-family:Fraunces,serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.1;color:var(--forest);font-variant-numeric:tabular-nums}
+.zx .stats-row span{display:block;color:var(--soft);font-weight:600;overflow-wrap:anywhere}
+
+/* Announcements */
+.zx #news-list p{padding:16px 20px;border-radius:14px;background:#fff;border-left:5px solid var(--amber);box-shadow:0 8px 24px #0f3d2e12}
+
+/* How it works: timeline */
+.zx .steps{position:relative;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:18px}
+.zx .steps::before,.zx .steps::after{content:"";position:absolute;left:45px;top:30px;bottom:30px;width:3px;background:#0f3d2e1f}
+.zx .steps::after{background:linear-gradient(var(--leaf),var(--amber));transform-origin:top;transform:scaleY(var(--line,0))}
+.zx .steps li{position:relative;display:flex;gap:22px;align-items:flex-start;margin:0;padding:22px;border-radius:20px;background:#fff;border:0;box-shadow:0 10px 30px #0f3d2e12}
+.zx .step-n{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:49px;height:49px;border-radius:50%;background:var(--forest);color:#fff;font:700 1.2rem Fraunces,serif;box-shadow:0 0 0 6px #fff}
+.zx .steps h3{margin:2px 0 6px;color:var(--forest)}
+.zx .steps li p{margin:0;color:var(--soft)}
+
+/* Spotlight that follows the pointer */
+.zx-spot{position:relative}
+.zx-spot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#7bd88f2e,transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.zx-spot:hover::after{opacity:1}
+
+/* For colleges */
+.zx .section-tint:not(#news){background:linear-gradient(160deg,#e7f3e6,#fdf0d5)}
+.zx .two-col .prose p{padding:20px 22px;margin:0 0 14px;border-radius:18px;background:#fffc;box-shadow:0 8px 26px #0f3d2e12;transition:transform .3s}
+.zx .two-col .prose p:hover{transform:translateX(8px)}
+
+/* Final call to action */
+.zx-final{position:relative;overflow:hidden;text-align:center;color:#fff;padding:clamp(60px,9vw,110px) 20px;background:radial-gradient(700px 360px at 50% 110%,#ffbe5544,transparent),var(--night)}
+.zx-final h2{font:800 clamp(2rem,5vw,3.6rem)/1.15 Fraunces,serif;margin:0 0 14px;color:#fff}
+.zx-final p{color:#bfe3c9;margin:0 0 28px}
+.zx-final .hero-actions{justify-content:center}
+
+/* Scroll reveal (added by script, so content stays visible if script fails) */
+.zx-reveal{opacity:0;translate:0 36px;transition:opacity .7s ease,translate .7s ease,transform .3s}
+.zx-reveal.in{opacity:1;translate:0 0}
+
+@keyframes zx-spin{to{transform:rotate(360deg)}}
+@keyframes zx-ping{0%{box-shadow:0 0 0 0 #7bd88f99}100%{box-shadow:0 0 0 12px #7bd88f00}}
+@keyframes zx-drop{from{opacity:0;transform:translateY(-50px) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes zx-shine{to{background-position:-250% 0}}
+@keyframes zx-sweep{0%,55%{left:-60%}100%{left:130%}}
+@keyframes zx-ripple{to{transform:scale(18);opacity:0}}
+@keyframes zx-float{50%{translate:0 -14px}}
+@keyframes zx-marquee{to{transform:translateX(-50%)}}
+
+@media (max-width:900px){
+  .zx .hero-grid{grid-template-columns:1fr}
+  .zx .hero .facts{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .zx .stats-row{gap:8px}
+  .zx .stats-row p{padding:16px 4px}
+  .zx .stats-row span{font-size:.75rem}
+  .zx-clock{gap:6px}
+  .zx-clock div{min-width:0;flex:1}
+  .zx .hero-actions .btn{width:100%;box-sizing:border-box}
+  .zx .steps li{padding:16px;gap:14px}
+  .zx .steps::before,.zx .steps::after{left:39px}
+}
+@media (prefers-reduced-motion:reduce){
+  .zx *,.zx *::before,.zx *::after{animation:none!important;transition:none!important}
+  .zx-ribbon{white-space:normal}
+  .zx-track{width:auto;flex-wrap:wrap;justify-content:center}
+  .zx-track [aria-hidden="true"]{display:none}
+}
+
+/* ===== Cream theme (uses the zenora.css colours) ===== */
+.zx{--cream:#f7f1e3;--forest:#17452f;--leaf:#087c63;--amber:#e9a52d;--ink:#101b35;--soft:#45524b}
+.zx .hero{color:var(--ink);background:radial-gradient(700px 480px at 88% 15%,#e9a52d38,transparent 70%),radial-gradient(700px 500px at 0% 85%,#087c6326,transparent 70%),var(--cream)}
+.zx .hero::before{background:conic-gradient(from 0deg,transparent,#087c6312,transparent 30%,#e9a52d1c,transparent 65%)}
+.zx .hero-kicker{background:#fffdf6;border-color:#17452f33;color:var(--leaf)}
+.zx .hero-title{color:var(--forest)}
+.zx .hero-year{font-size:1em;font-weight:800;top:0;vertical-align:baseline}
+.zx .hero-year{background-image:linear-gradient(100deg,#b9770a 20%,#e9a52d 40%,#087c63 60%,#b9770a 80%)}
+.zx .hero-tagline{color:var(--ink)}
+.zx .hero-theme{color:var(--soft)}
+.zx .hero .btn-forest,.zx-final .btn-forest{background:var(--forest);color:#f7f1e3;box-shadow:0 10px 28px #17452f40}
+.zx .hero .btn-outline,.zx-final .btn-outline{border-color:var(--forest);color:var(--forest);background:#fffdf6aa}
+.zx .hero .btn-outline:hover,.zx-final .btn-outline:hover{background:var(--forest);color:#f7f1e3}
+.zx .hero-note{color:#7a4f00}
+.zx .hero .facts{max-width:none}
+.zx .hero .facts>div{display:block;background:#fffdf6;border-color:#17452f26;box-shadow:0 8px 22px #17452f12}
+.zx .hero .facts dt{color:var(--leaf)}
+.zx .hero .facts dd{color:var(--ink)}
+.zx .facts-sub{color:#7a4f00}
+.zx-clock div{background:var(--forest);border-color:var(--amber)}
+.zx-clock span{color:#f7f1e3}
+.zx .hero-art{max-width:none}
+.zx .hero-art img{mix-blend-mode:normal;border-color:#fffdf6;box-shadow:0 26px 60px #17452f33}
+.zx-orbit{border-color:#087c6355}
+.zx .helix{height:52px;margin-top:26px}
+.zx .helix-rungs line{stroke:#087c6366}
+.zx .helix-a{stroke:var(--forest)}
+.zx-ribbon{background:var(--forest);color:#f7f1e3}
+.zx-track span::after{content:"◆";font-size:.6em;vertical-align:middle;color:#e9a52d}
+.zx main{background:var(--cream)}
+.zx .section-tint:not(#news),.zx .zx-alt{background:#efe6cf}
+.zx-final{color:var(--ink);background:radial-gradient(600px 320px at 50% 110%,#e9a52d55,transparent),#efe6cf}
+.zx-final h2{color:var(--forest)}
+.zx-final p{color:var(--soft)}
+.zx-sec{padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)}
+.zx .lede{margin-bottom:26px;max-width:62ch}
+
+/* Walking mammal parade */
+.zx-parade{position:relative;height:150px;overflow:hidden;background:var(--cream)}
+.zx-parade>svg{position:absolute;bottom:0;width:100%;height:100%}
+.zx-herd{position:absolute;bottom:30px;left:0;display:flex;width:max-content;animation:zx-walk 40s linear infinite}
+.zx-herd div{display:flex;align-items:flex-end}
+
+/* Theme pillars and info cards */
+.zx-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.zx-box{background:#fffdf6;border:1.5px solid #17452f22;border-top:5px solid var(--amber);border-radius:22px;padding:24px;box-shadow:0 12px 30px #17452f12}
+.zx-box:hover{transform:translateY(-8px)}
+.zx-box h3{color:var(--forest);margin:8px 0;font-size:1.3rem}
+.zx-box p{color:var(--soft)}
+
+/* Tabs-free "our home" blocks */
+.zx-split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+.zx-split>*,.zx-grid3>*{min-width:0}
+.zx-time{list-style:none;padding:0}
+.zx-time li{position:relative;padding:0 0 20px 28px;border-left:3px solid var(--amber)}
+.zx-time li:last-child{padding-bottom:0}
+.zx-time li::before{content:"";position:absolute;left:-9.5px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--forest);border:3px solid var(--cream)}
+.zx-time b{display:block;font:700 1.35rem Fraunces,serif;color:var(--forest)}
+.zx-pills{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:14px 0 0;list-style:none}
+.zx-pills li{padding:8px 16px;border-radius:99px;background:#fffdf6;border:1.5px solid var(--forest);color:var(--forest);font-weight:600;font-size:.95rem}
+.zx-link{display:inline-block;margin-top:20px;font-weight:700;color:var(--leaf)}
+.zx-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:30px}
+.zx-nums div{text-align:center;padding:18px 8px;border-radius:18px;background:var(--forest);color:#f7f1e3}
+.zx-nums b{display:block;font:800 2.3rem Fraunces,serif;color:var(--amber);font-variant-numeric:tabular-nums}
+.zx-assoc{border-radius:28px;background:var(--forest);color:#f7f1e3;padding:clamp(24px,5vw,52px);position:relative;overflow:hidden}
+.zx-assoc .h2{color:#f7f1e3}
+.zx-assoc .zx-box{color:var(--ink)}
+.zx-assoc>p{max-width:68ch;margin-bottom:24px;position:relative;z-index:1}
+.zx-assoc .zx-grid3{position:relative;z-index:1}
+
+@keyframes zx-walk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+@media (max-width:900px){
+  .zx-grid3,.zx-split{grid-template-columns:1fr}
+  .zx-nums{grid-template-columns:repeat(2,1fr)}
+  .zx-nums div:last-child{grid-column:1/-1}
+}
+@media (max-width:520px){
+  .zx .stats-row{grid-template-columns:repeat(3,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .zx-herd{width:100%}
+  .zx-herd div{flex-wrap:wrap;justify-content:center;width:100%}
+  .zx-herd div[data-copy]{display:none}
+}
+
+/* Mammal silhouettes (icons: game-icons.net, CC BY 3.0) */
+.zx-ico{display:block;width:64px;height:64px;fill:currentColor;color:#17452f}
+.zx-ico path{fill:currentColor}
+.zx-herd span{display:block;margin:0 36px}
+.zx-herd .big .zx-ico{width:84px;height:84px}
+.zx-herd .small .zx-ico{width:42px;height:42px}
+.zx-mark{width:60px;height:60px;color:#087c63;margin-bottom:6px}
+.zx-credit{margin:0;padding:12px 20px;text-align:center;font-size:.8rem;color:#45524b;background:#efe6cf}
+@media (max-width:520px){.zx-herd span{margin:0 20px}}
+
+/* Cursor ring */
+.zx-cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px;border:1.5px solid #e9a52d;border-radius:50%;pointer-events:none;z-index:1001;opacity:0;transition:opacity .2s,scale .25s,background .25s}
+.zx-cursor.show{opacity:1}
+.zx-cursor.over{scale:1.5;background:#e9a52d22}
+.zx .steps li{z-index:1}
+.zx .steps::before,.zx .steps::after{z-index:0}
+
+/* ===== College page ===== */
+.zx .hero-title.zx-pagetitle{white-space:normal;font-size:clamp(2.6rem,6vw,5rem)}
+.zx .hero-title .zx-sub{display:block;font-size:.42em;font-style:italic;letter-spacing:0;margin:.35em 0 0;color:#087c63}
+.zx-motto{margin:0;padding:clamp(28px,4vw,48px);text-align:center;border-radius:28px;background:#17452f;color:#f7f1e3;border:6px solid #fffdf6;box-shadow:0 26px 60px #17452f33}
+.zx-motto p{font:italic 500 clamp(1.8rem,3.6vw,2.8rem)/1.2 Fraunces,serif;color:#e9a52d;margin:12px 0}
+.zx-motto .zx-ico{width:76px;height:76px;margin:0 auto;color:#f7f1e3}
+.zx .stats-row.zx-four{grid-template-columns:repeat(4,1fr)}
+.zx-grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.zx-grid2>*{min-width:0}
+.zx .people{grid-template-columns:repeat(3,1fr);gap:22px}
+.zx .person{border-radius:22px;border-top:5px solid #e9a52d;box-shadow:0 12px 30px #17452f14;transition:transform .3s,box-shadow .3s}
+.zx .person:hover{transform:translateY(-8px);box-shadow:0 22px 44px #17452f26}
+.zx .person .ph{width:132px;height:132px;position:relative}
+.zx .person .ph img{position:absolute;inset:0}
+@media (max-width:900px){.zx .stats-row.zx-four{grid-template-columns:repeat(2,1fr)}.zx-grid2,.zx .people{grid-template-columns:1fr}}
+@media (max-width:520px){.zx .stats-row.zx-four{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
-<body>
+<body class="zx">
+<div class="zx-progress" aria-hidden="true"></div>
+<div class="zx-cursor" aria-hidden="true"></div>
 <div id="site-header"></div>
 <main id="main">
 
-<section class="section wrap">
-  <h1 class="page-title">Loyola College (Autonomous)</h1>
-  <p class="page-sub">Sterling Road, Nungambakkam, Chennai 600 034. <em>Luceat Lux Vestra</em>: Let your light shine.</p>
-  <div class="stat-strip"><div><b>1925</b>Founded by the Society of Jesus</div><div><b>A+++</b>NAAC grade</div><div><b>Top 10</b>India Today, Arts, Science and Commerce</div><div><b>100 years</b>Centenary 2024 to 2025</div></div>
-  <div class="cards3">
-    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Who we are</h2><p>A government-aided Catholic minority institution run by the Society of Jesus, committed to holistic, transformative education for all, regardless of caste, creed or community.</p></div>
-    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Our mission</h2><p>University education in a Jesuit atmosphere of academic rigour, forming men and women for others who lead with conscience and compassion.</p></div>
-    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Community outreach</h2><p>Every undergraduate student completes 120 hours of community service across more than 50 urban villages in Chennai.</p></div>
-    <div class="card"><h2 style="font-size:1.3rem;color:var(--forest)">Jesuit heritage</h2><p>Named after Saint Ignatius of Loyola, founder of the Society of Jesus. <em>Cura personalis</em>, care for the whole person, guides every decision.</p></div>
+<section class="hero">
+  <canvas class="zx-particles" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="hero-kicker">About the college</p>
+      <h1 class="hero-title zx-pagetitle">Loyola College<span class="zx-sub">(Autonomous)</span></h1>
+      <p class="hero-theme">Sterling Road, Nungambakkam, Chennai 600 034</p>
+      <div class="hero-actions">
+        <a href="https://www.loyolacollege.edu" target="_blank" rel="noopener noreferrer" class="btn btn-forest btn-lg">Visit loyolacollege.edu</a>
+        <a href="about-department.html" class="btn btn-outline btn-lg">Our department</a>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <div class="zx-orbit" aria-hidden="true"></div>
+      <div class="zx-tilt"><blockquote class="zx-motto"><svg class="zx-ico" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M236.422 98.393c-126.642-1.276-206.07 46.77-212.058 83.93c-2.977 41.18-4.165 83.628-4.016 124.617l4.31 3.796c3.963-15.315 6.47-31.843 14.122-44.085c1.3 27.18 5.068 58.562 11.369 82.067c-2.477 24.988-2.118 47.99-3.436 72.978c21.158 12.726 60.485 10.65 67.541 1.986c2.936-20.695 4.981-42.58 3.973-68.535l7.592-35.355c6.418-14.587 25.29-17.243 23.406-31.799l17.828-2.467c.355 25.196-14.375 27.1-24.713 41.653c12.994 5.357 14.676 3.886 24.059 5.124c23.848 2.742 45.234 3.774 67.802-8.175l-3.101-17.541l17.723-3.135l3.064 17.328c4.22 14.097 11.996 104.392 18.559 108.361c13.411 6.417 53.823 6.417 55.472-5.312c1.647-45.786 3.861-90.1-5.07-133.242c3.702-4.1 7.34-8.112 10.928-12.096c-20.178-10.157-44.214-25.838-57.62-41.797c-9.037-17.21-13.75-38.688-17.304-56.256c-2.546-12.943-4.3-26.074-3.81-37.486c.244-5.706 1.003-11.018 2.982-15.938c19.848-20.186 56.606-35.68 79.58-46.503c-33.273-7.269-71.55 7.386-99.182 17.882m128.934-9.931c-29.757 10.977-72.215 22.174-92.633 45.267c-.807 2.008-1.51 5.563-1.7 9.994c-.38 8.863 1.097 21.093 3.487 33.243s5.644 24.32 8.53 33.642c1.442 4.662 2.797 8.624 3.865 11.44c15.216 22.215 45.646 39.625 67.966 44.959l14.495-28.713c-11.574-15.04-13.779-35.226-4.59-50.352c4.932-6.143 9.727-10.553 16.982-10.416c4.545.109 9.194 1.996 12.856 5.045c25.905 21.572 49.481 48.69 83.37 70.66c-.136-6.626-.26-12.94-.243-18.761c.026-9.03-18.924-97.759-50.614-139.553c-22.918-5.83-40.343-9.14-61.771-6.455m68.883 76.232c4.327-.07 8.421.563 11.857 2.319c.061 4.922-.298 10.035-10.887 16.152c-4.501-4.72-11.239-10.838-17.908-15.627c5.427-1.506 11.374-2.754 16.938-2.844m-54.233 32.838c-2.263 3.593-3.912 11.657-2.703 17.531c1.402 6.812 9.062 16.901 21.55 26.47c12.49 9.567 29.242 18.77 46.753 26.087c15.609 6.522 31.748 11.435 46.058 14.19c-49.78-25.118-79.482-61.19-108.566-85.409c-1.548-1.595-2.387.034-3.092 1.131m58.914 86.797c.526 23.427-2.416 50.265-17.086 59.894c-11.128 7.306-33.235 1.34-38.41-10.925c-3.657-8.667 15.567-15.677 13.408-24.832c-1.718-7.287-11.033-14.374-18.375-12.912c-17.881 3.558-34.905 28.836-29.3 46.185c10.14 31.387 62.177 51.105 91.875 36.75c27.49-13.288 35.058-46.714 36.808-81.19c-12.704-3.13-25.983-7.579-38.92-12.97m-200.681 52.52a129 129 0 0 1-9.993 4.34l-8.67 77.603c1.22 8.802 15.819 12.647 30.385 12.81zm-100.65 4.519c-1.341 10.733-2.367 21.785-3.073 30.953c-1.545 20.225-2.483 41.562-2.496 51.49c18.869 11.927 54.798 4.533 53.105-2.005c-.656-27.278-6.002-49.806-12.58-73.717c-11.983-1.258-23.524-3.864-34.957-6.721z"/></svg><p lang="la">Luceat Lux Vestra</p>Let your light shine</blockquote></div>
+    </figure>
   </div>
-  <h2 class="h2" style="margin-top:44px">A century of light</h2>
-  <ul class="timeline">
-    <li><b>1925</b><br>Founded by Fr. Francis Bertram SJ with 75 students in Mathematics, History and Economics.</li>
-    <li><b>1944</b><br>Affiliated to the University of Madras; Science and Commerce streams added.</li>
-    <li><b>1978</b><br>Among the first eight colleges in India to receive autonomous status from the UGC.</li>
-    <li><b>2004</b><br>Accredited by NAAC with the highest grade, A+++, with distinction.</li>
-    <li><b>2024</b><br>Centenary celebrations began with the Loyola Research Endowment Fund and the Loyola Shyam Kothari Centenary Building.</li>
-  </ul>
-  <h2 class="h2" style="margin-top:36px">Leadership</h2>
-  <div class="people" id="lead"></div>
-  <p style="margin-top:28px"><a class="btn btn-outline" href="https://www.loyolacollege.edu" target="_blank" rel="noopener noreferrer">Visit loyolacollege.edu</a></p>
+  <svg class="helix" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="helix-rungs"></g><path class="helix-a"/><path class="helix-b"/></svg>
 </section>
+
+<div class="zx-parade" aria-hidden="true">
+  <svg viewBox="0 0 1200 150" preserveAspectRatio="none"><circle cx="1040" cy="52" r="30" fill="#e9a52d" opacity=".45"/><path d="M0 100 Q200 45 420 98 T840 92 T1200 86 V150 H0Z" fill="#087c63" opacity=".18"/><path d="M0 122 Q300 98 600 120 T1200 114 V150 H0Z" fill="#17452f"/></svg>
+  <div class="zx-herd"><div><span class="big"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M236.422 98.393c-126.642-1.276-206.07 46.77-212.058 83.93c-2.977 41.18-4.165 83.628-4.016 124.617l4.31 3.796c3.963-15.315 6.47-31.843 14.122-44.085c1.3 27.18 5.068 58.562 11.369 82.067c-2.477 24.988-2.118 47.99-3.436 72.978c21.158 12.726 60.485 10.65 67.541 1.986c2.936-20.695 4.981-42.58 3.973-68.535l7.592-35.355c6.418-14.587 25.29-17.243 23.406-31.799l17.828-2.467c.355 25.196-14.375 27.1-24.713 41.653c12.994 5.357 14.676 3.886 24.059 5.124c23.848 2.742 45.234 3.774 67.802-8.175l-3.101-17.541l17.723-3.135l3.064 17.328c4.22 14.097 11.996 104.392 18.559 108.361c13.411 6.417 53.823 6.417 55.472-5.312c1.647-45.786 3.861-90.1-5.07-133.242c3.702-4.1 7.34-8.112 10.928-12.096c-20.178-10.157-44.214-25.838-57.62-41.797c-9.037-17.21-13.75-38.688-17.304-56.256c-2.546-12.943-4.3-26.074-3.81-37.486c.244-5.706 1.003-11.018 2.982-15.938c19.848-20.186 56.606-35.68 79.58-46.503c-33.273-7.269-71.55 7.386-99.182 17.882m128.934-9.931c-29.757 10.977-72.215 22.174-92.633 45.267c-.807 2.008-1.51 5.563-1.7 9.994c-.38 8.863 1.097 21.093 3.487 33.243s5.644 24.32 8.53 33.642c1.442 4.662 2.797 8.624 3.865 11.44c15.216 22.215 45.646 39.625 67.966 44.959l14.495-28.713c-11.574-15.04-13.779-35.226-4.59-50.352c4.932-6.143 9.727-10.553 16.982-10.416c4.545.109 9.194 1.996 12.856 5.045c25.905 21.572 49.481 48.69 83.37 70.66c-.136-6.626-.26-12.94-.243-18.761c.026-9.03-18.924-97.759-50.614-139.553c-22.918-5.83-40.343-9.14-61.771-6.455m68.883 76.232c4.327-.07 8.421.563 11.857 2.319c.061 4.922-.298 10.035-10.887 16.152c-4.501-4.72-11.239-10.838-17.908-15.627c5.427-1.506 11.374-2.754 16.938-2.844m-54.233 32.838c-2.263 3.593-3.912 11.657-2.703 17.531c1.402 6.812 9.062 16.901 21.55 26.47c12.49 9.567 29.242 18.77 46.753 26.087c15.609 6.522 31.748 11.435 46.058 14.19c-49.78-25.118-79.482-61.19-108.566-85.409c-1.548-1.595-2.387.034-3.092 1.131m58.914 86.797c.526 23.427-2.416 50.265-17.086 59.894c-11.128 7.306-33.235 1.34-38.41-10.925c-3.657-8.667 15.567-15.677 13.408-24.832c-1.718-7.287-11.033-14.374-18.375-12.912c-17.881 3.558-34.905 28.836-29.3 46.185c10.14 31.387 62.177 51.105 91.875 36.75c27.49-13.288 35.058-46.714 36.808-81.19c-12.704-3.13-25.983-7.579-38.92-12.97m-200.681 52.52a129 129 0 0 1-9.993 4.34l-8.67 77.603c1.22 8.802 15.819 12.647 30.385 12.81zm-100.65 4.519c-1.341 10.733-2.367 21.785-3.073 30.953c-1.545 20.225-2.483 41.562-2.496 51.49c18.869 11.927 54.798 4.533 53.105-2.005c-.656-27.278-6.002-49.806-12.58-73.717c-11.983-1.258-23.524-3.864-34.957-6.721z"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="m139.3 20.25l-16.1 4.5c9.4 33.5 22.3 51.1 37 60.3c14.9 9.4 32.1 10.2 50.9 8.5c25-2.3 53.2-9.6 82 1.1c7.8 3.5 16 7.95 24.7 13.85c4.6-1.4 8.6-3.2 12.6-4.5c0 0 3.2-10.25-2-23.35c-4.5-11.5-15.7-26-44-36.2l-5.6 15.6c17.4 6.4 26.8 14.3 31.6 21.8c.7 1.1 1.2 2.1 1.7 3.1c-3.8-2-7.7-3.8-11.5-5.2c-28.1-13-50.6-13.8-68.6-15.8c-9.6-1-17.7-2.2-24.4-7c-6.7-4.9-11.7-13.4-16-28.2l-16 4.7c5.7 19.6 13.3 30.4 22.2 36.9c4 2.9 8.3 5 12.9 6.5c-15.8.85-30.7.67-41.7-5.9c-12.2-7.7-21.9-22.9-29.7-50.7m89.5 3.6c-.9 11.2 1.1 20.3 4.4 27.7c7.7.96 14.4 1.1 21.4 2.3c-5.4-6-10.2-15.2-9.2-28.8zm120.3 13.5l-10.9 12.5c8.2 7.2 10.5 15.8 10.5 23.1c-4.4-3.92-8.4-6.53-13.1-8.9c7.2 8.42 8.2 23.36 8.7 31.4l15.5 1.7s17.6-35.2-10.7-59.8m-80.7 69.35c-17.5 2-26.8-2.6-32.4 13.8c0 0 18.8 27.9 68.9 27.2c-2.8 11.4-1.5 19.8-1.5 29.9c0 33.6-27 62.9-86.5 62.9c-30.2 0-66.9 5.4-94.9 20.5c-19.9 10.7-35.47 26.2-42.36 47.7l7.81 10.9l14.95.2v61.7l-18.24 28.3l5.24 82h17.3l1.5-66c8.6-5 28.3-18 45.1-38c22.8-26.9 40.3-66 19.7-114.4l15.4-6.5c16.9 39.7 11 74.1-3.8 101.8c28.3-.9 52.6-2.7 73.2-6.1l-4.7-56.3l16.6-1.4l15.8 186.9h17.2l2.9-121.7c13.7-5.8 44.9-27.1 59.5-101.1c1.8-9 2.8-16.6 3.3-23.1c2.3-16.5 3.6-35.1 4-56.3l-24.5-7.7h75.3l7.3-16.5c-7.1.3-15.6-3.4-15.6-3.4l1.7-8h15.8l-85.5-44.3c-9.5 3.6-19.5 8.3-26.5 14c-5.6-4-25-16.5-52-17m95.5 226.6c-9.7 18.1-20.1 31.6-29.1 41.2l47.1 20.8l-20.9 47.5l15 7l33.4-64.8l-44.3-37.4c-.4-2.3-.9-6.8-1.2-14.3m-153.8 50.8c-11.3.7-23.3 1.2-36.1 1.4c-8.7 11.5-18.7 22.6-29.1 31.2l8.7 75h17.1v-65c7.3-6 24.9-21.3 39.4-42.6"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M426.353 45.894c-8.969.095-19.91 4.567-31.41 9.43c-25.134 10.628-30.824 23.015-37.95 37.133c8.482 4.036 15.74 10.27 21.727 17.762c8.672 10.848 15.098 24.363 20.451 39.345c9.563 26.764 15.67 58.434 21.848 88.18l28.812 3.615s38.02-28.257 40.22-47.99c.65-5.84-9.27-14.992-9.27-14.992s5.937-6.614 4.83-11.323c-1.252-5.326-10.38-14.755-10.38-14.755s2.699-6.325.099-10.178c-3.468-5.14-18.98-8.572-18.98-8.572c-1.734-1.69-1.576-8.596-.006-10.287c0 0 14.776-12.887 10.903-17.684c-7.036-8.714-18.633-19.625-18.633-19.625c-.26-30.99-9.153-40.198-22.261-40.059m-102.4 58.86c-47.7.281-69.23 71.742-94.848 86.466c-43.488 23.83-109.511-11.463-145.203 22.045c-36.712 34.467-47.593 68.766-32.047 135.63L32.918 405.23c-7.483 37.268-14.09 30.759-9.463 60.877c38.011-.97 75.93-1.63 113.888 0l2.664-16.361l-26.021-16.215c2.142-13.369 6.033-31.024 20.459-51.959c14.426-20.934 21.727-36.387 21.836-48.713l17.998.158c-.155 17.545-8.409 34.347-18.783 50.23c47.235 15.354 119.223 7.67 173.01-47c-9.46-29.17-21.687-58.052-37.315-79.72l14.598-10.53c35.673 51.447 55.01 132.403 65.963 186.274c-6.292 2.041-11.578 3.946-17.47 6.602c.338 9.09 1.043 18.16 1.65 27.234c31.173-2.124 62.215-.722 93.612 0c17.246-68.035-10.26-117.857-38.76-187.59c-20.847-73.492-18.395-161.324-74.122-172.496c-4.437-.89-8.667-1.291-12.71-1.267zm10.12 249.748c-5.42 5.297-12.046 10.358-19.609 15.297c-5.077 3.315-10.599 6.528-16.472 9.584L284.37 442.32l-10.905 4.906l-1.091 18.881h65.113l-1.73-38.625l14.767-6.658c-4.007-18.973-9.748-42.998-16.451-66.322m-186.929 42.72l15.645 68.885h92.91l-1.543-18.615l-24.672-5.783l-4.56-38.51c-26.065 3.93-53.18 3.051-77.78-5.977"/></svg></span><span class="big"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M420.8 26.91c-11.4.76-23.7 4.65-33.6 10.29c-5.3-4.86-13.5-10.52-19.3-6.11c-12.5 9.46-2.4 20.76 6.8 27.94c5.5 35.86 20.7 93.17-9.8 105.97C317 183.1 308.4 36.14 241 37.94c-40.4 1.08-22.6 59.65-62.6 61.65c-29.5 1.51-27.3-54.51-51.9-55.36c-25.9-.9-44.62 18.9-57.71 86.97c-25.63-.1-35.73 20.1-47.42 59.2c-11.686 39-3 115.6 1.2 162.4l7.87-76.3c2.43 12 6.19 24.1 11.91 36.7c3.91 18.7 5.44 37.4 5.81 56c-8.2 10.2-8.8 26.2-.42 35.5c-.92 26.8-2.67 53.5-1.68 80.3c34.48.5 66.04-1 99.54 0c1.8-11.9-14.9-20.4-34.3-30.3c.3-13.7.2-30.5 0-47.5c8.8-10.2 9-28.1-.2-36.8c.1-21.3.8-38.6 3.3-43.9c8-17.1 20.6-31.9 29.1-47.2c28.7 5.3 59.7 2.9 91.9-4.7l.7 85.5c-7.7 11.3-8 27.7.3 37.8c4.7 29 .6 58.1.8 87.1h58c2.3-15-22.5-23.1-34.6-30.1c0-22.1-3.9-38.8-.4-60.3c5-9.9 5.3-21.5.4-30.8c.9-33 3.3-66 10.7-99c1.6-.6 7.9-3.7 9.3-5.3l10.9 98.4c-5.6 11.9-4.4 27.3 4 36.7c6.6 30.1 4.5 59.5 7.9 89.6l61.2.8c.3-12.3-29.1-20-40.3-25.5c-6.4-21.4-5.7-43.1-6.7-64.9c8-12.1 7.6-28.9-1.1-39.5c.5-38.3 5.5-76.8 18.4-114.6c106.6-5.9 96.2-72 99.3-133.2c1.4-27.24 55.5 1.7 60-11.61c2.4-6.92 3.6-13.89 0-21.84c-8.6-19.29-23.9-20.32-36.7-20.63c-12.3-7.36-22.6-25.96-35.5-26.31zm6.7 19.58c4.9 2.64 3.8 7.47 2.7 10.11c-6.6 1.96-16.3-1.08-20.8-4.59c3.9-2.99 12.2-5.39 18.1-5.52M80.6 302.3c3.05 7.8 5.74 15.6 7.35 23.2c3.22 15.3 4.91 30.7 5.72 46.2c-7.48 10.3-7.78 26.1.59 35c-.25 21.6-1.3 43.2-1.52 64.7c-4.54-7.5-12.92-14-24.94-17.1c.16-14.4-.44-32.4-1.08-50.6c6.91-10.2 7.01-25.6-1.11-34.3c-.67-27-.34-49.4 3.78-54.1c3.95-4.5 7.67-8.8 11.21-13"/></svg></span><span class="small"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M242.29 27.29c-4.165 0-4.79.695-5.593 3.058s-.714 8.368 4.065 17.097c8.758 16 32.356 39.726 78.675 64.582c7.15-7.48 15.604-12.92 24.57-16.713c-25.48-14.076-44.05-29.58-58.892-42.158c-18.93-16.04-31.326-25.867-42.826-25.867zm-66.274 54.66c-3.815.007-4.68.864-5.07 1.355c-.39.49-1 1.882-.485 5.125c1.03 6.484 7.16 18.015 18 28.943c21.683 21.855 60.793 42.287 109.542 34.72c2.13-.33 4.725-.616 7.846 1.194c3.12 1.81 4.73 5.96 4.77 8.36c.076 4.807-1.495 6.874-2.722 9.546c-2.452 5.345-4.35 11.657-4.375 11.47v.003c1.98 15 14.374 26.28 32.396 34.63c18.023 8.353 40.75 13.004 58.875 14.737c12.552 1.2 27.23.995 40.9-1.388c-1.555-2.715-2.676-5.576-3.31-8.516c-1.763-8.156.105-16.39 4.093-23.327c6.392-11.12 18.112-19.685 32.36-22.83c-4.64-7.837-10.434-16.323-17.024-24.592c-19.92-24.992-47.433-46.955-67.978-47.384c-20.465-.427-44.107 6.055-57.367 24.242c-2.24 3.07-5.56 4.144-8.018 4.46c-2.457.318-4.623.1-6.92-.284c-4.592-.766-9.7-2.373-15.613-4.527c-11.825-4.308-26.625-10.89-42.127-17.774c-15.502-6.883-31.668-14.06-45.744-19.44s-26.546-8.735-32.027-8.724zm224.422 61.915a16 16 0 0 1 15.533 15.994a16 16 0 0 1-32 0a16 16 0 0 1 16.467-15.995zM39.79 190.777c-.804.006-2.017.25-4.017 1.24h-.002c-4.252 2.103-7.437 7.213-8.883 16.325c-1.447 9.11-.696 21.27 1.888 33.53c2.585 12.263 6.954 24.683 12.116 34.634c3.023 5.827 6.386 10.568 9.53 14.133c4.966-17.297 13.943-33.833 27.697-48.44a42.8 42.8 0 0 1-8.365-7.046c-7.05-7.717-11.604-16.873-15.648-24.877s-7.82-14.854-10.64-17.605c-1.408-1.376-2.22-1.714-2.99-1.84a4 4 0 0 0-.683-.055zm437.63 2.06c-11.655 1.13-21.29 7.89-25.342 14.936c-2.183 3.797-2.794 7.368-2.105 10.555c.51 2.36 1.71 4.797 4.408 7.29c11.853-4.564 21.157-11.42 26.145-20.938c-.286.42.182-1.32-.504-4.184c-.494-2.07-1.397-4.71-2.6-7.66zm-198.496 7.724a568 568 0 0 0-7.3.034c-71.537.806-120.588 13.47-152.624 32.187c-36.613 21.393-51.716 50.092-54.844 81.44c-3.128 31.346 6.6 65.513 22 94.56c14.84 27.988 35.094 51.027 51.97 62.22H312.19c-.134-1.91-.67-3.555-1.502-5.188c-1.637-3.21-4.918-6.56-10.032-9.687c-10.228-6.256-27.12-11.045-44.812-14.438c-17.693-3.392-36.175-5.596-50.625-8c-7.227-1.2-13.393-2.377-18.532-4.125c-2.57-.873-4.92-1.813-7.313-3.593c-2.392-1.782-5.313-5.385-5.313-9.97c0-2.61 1.27-4.982 2.375-6.22c1.107-1.236 2.03-1.74 2.75-2.124c1.442-.765 2.283-.952 3.125-1.156c1.686-.408 3.238-.605 5.125-.813c3.776-.414 8.714-.75 14.72-1.187c12.01-.875 28.107-2.106 44.968-4.688c33.722-5.162 69.382-16.778 81.156-36.437c6.403-10.69 5.69-20.67-.56-31.156c-6.253-10.487-18.818-20.728-35.72-27.376c-33.803-13.297-84.07-12.464-132.72 22.47l-10.5-14.627c33.327-23.93 67.99-33.66 99-33.78c18.608-.072 35.892 3.33 50.782 9.187c19.854 7.81 35.666 19.93 44.594 34.906c8.93 14.976 10.196 33.537.563 49.625c-17.64 29.45-58.476 39.55-93.876 44.97c-5.897.902-11.315 1.47-16.844 2.092c8.423 1.25 17.318 2.606 26.22 4.313c18.544 3.556 36.893 8.25 50.842 16.78c6.975 4.267 12.99 9.656 16.657 16.845c2.058 4.04 3.204 8.593 3.37 13.375h130.66c2.072-1.76 3.435-3.254 3.844-4.063c.538-1.064.46-1.178.25-2.062c-.423-1.77-3.667-6.165-7.78-11.125c-2.527-3.044-11.017-7.917-21.658-10.594c-10.64-2.677-23.344-3.65-34.25-2.22l-2.344.283l-2.218-.876c-6.667-2.715-11.864-9.652-12.25-16.313s1.89-12.352 4.72-18.467c5.655-12.23 14.802-26.366 22.186-42.72c7.384-16.352 12.907-34.52 11.72-53.843c-1.153-18.73-8.467-38.93-27.84-60.88c-.622-.052-1.248-.1-1.86-.16h-.002c-19.505-1.864-43.524-6.62-64.08-16.146c-15.233-7.06-29.065-17.167-36.415-31.074c-4.692-.1-9.332-.172-13.85-.18z"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M406.5 43.56c-2.8 0-5.3.53-7.2 1.56c2.7 19.56 4.6 24.05 20.1 34.39C398.5 118 412 129.5 305.1 116.2c-47.2-5.9-82.9 2.6-117.3 28.5c-48.3 36.4-64.3 56.8-89.6 123.5c-18.05 47.6.1 145.4-68.07 110.8c-6.44-2.2-13.28-2.6-7.86 6.6c9.53 14.7 27.36 25.1 49.94 16c35.39-14.4 32.49-62.8 58.49-121.2c9-20.5 29.5-69.3 48.8-46.7c6.6 7.8 13.8 23.8 10.1 31.4c-15.9 33.3-25.4 56.6-50.3 75.7c3.7 42.2 2.3 87.8-20.4 120.7l8.8 6.9c13.2-9.3 28.2-19 32.5-32.5c1-19.5 3.9-22 2.3-63.2c17.4-17.4 35.3-31.5 50.8-60.9c28.8-8.3 46.3-31.7 70.6-54.3c4.4-4.1 8.1-8.3 11.7-12.3c8-15.8 3.2-34.7-2.8-52.8c16 8.5 22.9 22.8 24.4 36.1c12.8-.6 23.5-1.9 34.6-5.3c-3.5-18.7 2.9-31 18.3-43.9c-9.1 24-12.2 30.4-4.8 39.3c.1-.1.3-.2.4-.2c4.8 9.7 4.7 19.1 4.9 29.4c-5.2 7.1-12.9 5.2-20 5.3l-15.4 19.5c13.3-1.7 51.6-9.4 51.8-15.4c.8-16.6 4.4-34.4-1-49.8c10.3-7.6 19.7-18.6 27.5-29.4c11-15.4 14.4-28.3 26.7-49.9c2.6-4.6 32.5 7.5 38 5.8c8.7-2.7 14.3-6.4 13.4-15.8c-.2-2.6-13.7-11.1-20.9-16.5c0 0 1.2-9.6-1.5-13.27c-4.2-5.75-19.8-9.42-19.8-9.42c-2.9-21.6-27.7-35.48-42.9-35.35m52.4 47.7c2.9 0 5.2 2.26 5.2 5c0 2.78-2.3 4.94-5.2 4.94s-5.2-2.16-5.2-4.94c0-2.74 2.3-4.98 5.2-5"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M468.958 108.958c-27.507 2.08-48.997 7.94-71.375 22.572c-5.333-2.214-12.62-17.738-16-16c-11.82 6.08-14.892 19.555-4.916 32.817l-59.084 9.916c-24.776 3.341-49.567 4.838-74.187 5.334c1.326 3.832 2.96 7.636 4.812 10.05c5.219 6.802 20.323 6.21 21.07 14.75c1.935 22.098-24.876 47.415-47.056 47.057c-15.401-.248-17.017-28.762-31.604-33.713c-19.097-6.482-41.62 18.77-59.699 9.832c-15.267-7.547-24.992-39.8-27.836-50.41c-10.213-.127-20.327-.142-30.316.035c-12.564.366-22.902 5.645-29.408 14.239c-8.676 11.458-11.652 26.658-13.254 42.925c-1.78 18.057 6.147 53.007 5.517 70.282c-.504 13.85-7.493 11.87-11.912 18.888c-13.52 21.47 8.894 20.83 17.014 5.56c12.482-23.473 4.253-63.11 7.195-92.974c1.855-35.76 10.597-23.937 15.664-24.588c-4.2 13.065-6.21 30.962-7 51.334c6.895-2.342 36.498-11.6 42.73-.174c6.872 12.598-27.802 22.016-23.878 35.819c2.464 8.666 22.95 2.378 24.582 11.238c3.322 18.035-32.13 38.713-42.236 44.209c.812 23.329 1.564 45.567 1.238 65.086H88.91c-4.234-16.543-12.038-49.944-4.06-55.084c21.425-18.091 29.836-37.484 42.732-56.428c8.755 2.556 16.92 4.787 24.782 6.672c3.553.972 7.244 1.771 10.984 2.44c24.859 4.967 61.553 5.678 90.783-.172c3.76 34.12 7.263 68.452 4.602 102.572h28.957c-12.375-26.902-4.263-65.044 13.892-86.27l44.934-33.462c24.881-16.384 42.93-37.996 55.982-63.38c30.402 3.413 57.086 3.29 77.192-.786l12.84-19.55c-24.257-17.857-43.3-36.585-62.948-58.13c10.063-14.533 25.027-22.765 39.375-32.506zm-39.375 54.572a8 8 0 1 1 0 16a8 8 0 0 1 0-16M366.2 183.481c5.029 9.822-26.17 10.808-24.933 21.772c.998 8.847 22.204 3.839 23.53 12.643c3.818 25.373-28.44 53.805-54.08 54.78c-14.262.544-34.902-14.06-32.308-28.093c2.605-14.092 34.551-1.657 40.383-14.748c4.724-10.603-18.352-22.01-12.992-32.307c6.264-12.032 30.364-22.553 41.934-22.646s15.606 3.347 18.466 8.6zm-26.585 126.346l-34.707 23.96l6.464 69.255h34.414c-11.783-22.454-15.58-55.506-6.171-93.215m-204.561 1.41c-6.047 12.184-14.147 21.97-22.174 31.242c5.97 3.235 11.648 5.414 17.154 6.614c11.218 2.443 21.636.333 29.948-4.408c10.056-5.737 17.521-14.452 24.115-23.368c-14.615-.869-32.96-2.962-49.043-10.08m24.252 52c-8.737 2.585-17.452 3.7-25.566 2.96c5.167 12.624 10.45 24.152 15.824 36.845h28.306c-10.393-18.48-16.148-29.285-18.564-39.805"/></svg></span><span class="small"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M206.135 23.568c-61.993.106-133.212 38.319-173.762 85.328c0 0 94.532-8.388 109.732 35.477c24.55 70.846-103.768 62.832-105.619 173.623c-1.394 83.471 89.36 169.758 176.1 169.812c4.214 1.405 181.953 0 181.953 0c19.783-.28 20.606-22.551-48.812-36.637c145.592-147.853-86.742-159.073-85.456-45.779c-17.956-18.803.577-99.816 97.692-95.832c32.91 23.48 51.817 27.373 88.56 19.284c6.982-1.537 12.05-25.665-5.462-27.064l-31.78-2.54c-28.106-25.677-34.818-36.477-6.67-57.463c68.87 18.058 77.047 12.076 77.016-13.33c-.03-24.855-9.527-90.633-65.832-93.815c-7.701-10.311 9.79-42.042-3.953-42.957c-19.014-1.266-50.482 28.417-46.266 43.787c-18.335 7.755-38.728 31.156-59.15 59.614c-69.316 25.43-119.49 142.639-120.15 170.632c-.579-182.435 153.242-180.594 140.216-244.77c-14.07-69.324-66.992-97.458-118.357-97.37M432.807 169.97c7.164 0 12.972 5.808 12.972 12.973c0 7.164-5.808 12.972-12.972 12.972c-7.165 0-12.973-5.808-12.973-12.972c0-7.165 5.808-12.973 12.973-12.973"/></svg></span><span class="big"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M299.8 98.69c-1.3 0-2.6 0-3.9.1c-51.6 2.71-102.1 60.91-146.9 67.51c-58.69 8.6-93.42 5.5-98.58 58.5c-1.56 15.5-8.47 22.6-13.19 38.4c-6.73 5.6-16.83 10-17.24 18.7c-.48 10.2-1.49 20.8 6 30l14.62-9.8c-.81-23.3 5.37-32.6 14.62-53.5c3.35 30.2-4.28 57-12.3 88.7c3.49 25.8 9.16 52.2 20.61 76h35.98c-21-23.1-33.71-50-22.11-76c8.76-1.2 21.3-3.5 28.89-10.6c13.6 33 17.7 57 40.1 86.6h40.5c-20.4-25.8-50.8-36.2-43.5-91.1c30.4.6 43 6.8 88.1-5.9l-2.8 35.6c6.8 23.8 24.3 41.7 38.4 61.4h38.6c-17.1-19.6-45.1-30.2-40.5-69.2l8.7-24.5c21.8 32.6 41.8 65.8 77.9 93.7h36c-22.2-23.5-63.8-48.7-63-93.7c22.7 4.5 29.8 9.8 41 6c8.9 23.8 19.1 44.8 37 56.6c21-23.5 25.5-35.7 26.2-66.7l22.5 14.2c6.3 4.6 19.9-5.4 18.8-12.7l-3.8-31.5c5.7-11.9 12.9-23.4 25.5-33.4c2.6-26.5-10-51.1-25.1-76.1c-5.4-9-32.2-6.8-49.9-12c-46.6-26.7-76.9-64.97-117.2-65.31m73.4 35.61l7.5 14.5c11.1 21.5 16.9 31.6 46.6 45.2c5.8 3.4 11.1 8.6 13.1 14c2 5.7 1.8 11.5.4 16.8c-2.8 11.1-15.8 22.6-25.3 19.7c-32.8-11-51.6-25-58.9-42.8s-1.6-36.5 8.3-53.4zm.2 38.1c-2.7 8.3-2.9 15.7-.2 22.4c4.3 10.4 17.2 21.9 46.2 32c4.1-6 7.2-13.2.4-16.4c-18.9-10-36.1-22.5-46.4-38m83.6 66.8c-3 9-.6 16.6 4.9 23.6c-7.7-1.5-18.1.4-20.2-7.9c-1.5-5.9 7.1-10.8 15.3-15.7"/></svg></span></div><div data-copy><span class="big"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M236.422 98.393c-126.642-1.276-206.07 46.77-212.058 83.93c-2.977 41.18-4.165 83.628-4.016 124.617l4.31 3.796c3.963-15.315 6.47-31.843 14.122-44.085c1.3 27.18 5.068 58.562 11.369 82.067c-2.477 24.988-2.118 47.99-3.436 72.978c21.158 12.726 60.485 10.65 67.541 1.986c2.936-20.695 4.981-42.58 3.973-68.535l7.592-35.355c6.418-14.587 25.29-17.243 23.406-31.799l17.828-2.467c.355 25.196-14.375 27.1-24.713 41.653c12.994 5.357 14.676 3.886 24.059 5.124c23.848 2.742 45.234 3.774 67.802-8.175l-3.101-17.541l17.723-3.135l3.064 17.328c4.22 14.097 11.996 104.392 18.559 108.361c13.411 6.417 53.823 6.417 55.472-5.312c1.647-45.786 3.861-90.1-5.07-133.242c3.702-4.1 7.34-8.112 10.928-12.096c-20.178-10.157-44.214-25.838-57.62-41.797c-9.037-17.21-13.75-38.688-17.304-56.256c-2.546-12.943-4.3-26.074-3.81-37.486c.244-5.706 1.003-11.018 2.982-15.938c19.848-20.186 56.606-35.68 79.58-46.503c-33.273-7.269-71.55 7.386-99.182 17.882m128.934-9.931c-29.757 10.977-72.215 22.174-92.633 45.267c-.807 2.008-1.51 5.563-1.7 9.994c-.38 8.863 1.097 21.093 3.487 33.243s5.644 24.32 8.53 33.642c1.442 4.662 2.797 8.624 3.865 11.44c15.216 22.215 45.646 39.625 67.966 44.959l14.495-28.713c-11.574-15.04-13.779-35.226-4.59-50.352c4.932-6.143 9.727-10.553 16.982-10.416c4.545.109 9.194 1.996 12.856 5.045c25.905 21.572 49.481 48.69 83.37 70.66c-.136-6.626-.26-12.94-.243-18.761c.026-9.03-18.924-97.759-50.614-139.553c-22.918-5.83-40.343-9.14-61.771-6.455m68.883 76.232c4.327-.07 8.421.563 11.857 2.319c.061 4.922-.298 10.035-10.887 16.152c-4.501-4.72-11.239-10.838-17.908-15.627c5.427-1.506 11.374-2.754 16.938-2.844m-54.233 32.838c-2.263 3.593-3.912 11.657-2.703 17.531c1.402 6.812 9.062 16.901 21.55 26.47c12.49 9.567 29.242 18.77 46.753 26.087c15.609 6.522 31.748 11.435 46.058 14.19c-49.78-25.118-79.482-61.19-108.566-85.409c-1.548-1.595-2.387.034-3.092 1.131m58.914 86.797c.526 23.427-2.416 50.265-17.086 59.894c-11.128 7.306-33.235 1.34-38.41-10.925c-3.657-8.667 15.567-15.677 13.408-24.832c-1.718-7.287-11.033-14.374-18.375-12.912c-17.881 3.558-34.905 28.836-29.3 46.185c10.14 31.387 62.177 51.105 91.875 36.75c27.49-13.288 35.058-46.714 36.808-81.19c-12.704-3.13-25.983-7.579-38.92-12.97m-200.681 52.52a129 129 0 0 1-9.993 4.34l-8.67 77.603c1.22 8.802 15.819 12.647 30.385 12.81zm-100.65 4.519c-1.341 10.733-2.367 21.785-3.073 30.953c-1.545 20.225-2.483 41.562-2.496 51.49c18.869 11.927 54.798 4.533 53.105-2.005c-.656-27.278-6.002-49.806-12.58-73.717c-11.983-1.258-23.524-3.864-34.957-6.721z"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="m139.3 20.25l-16.1 4.5c9.4 33.5 22.3 51.1 37 60.3c14.9 9.4 32.1 10.2 50.9 8.5c25-2.3 53.2-9.6 82 1.1c7.8 3.5 16 7.95 24.7 13.85c4.6-1.4 8.6-3.2 12.6-4.5c0 0 3.2-10.25-2-23.35c-4.5-11.5-15.7-26-44-36.2l-5.6 15.6c17.4 6.4 26.8 14.3 31.6 21.8c.7 1.1 1.2 2.1 1.7 3.1c-3.8-2-7.7-3.8-11.5-5.2c-28.1-13-50.6-13.8-68.6-15.8c-9.6-1-17.7-2.2-24.4-7c-6.7-4.9-11.7-13.4-16-28.2l-16 4.7c5.7 19.6 13.3 30.4 22.2 36.9c4 2.9 8.3 5 12.9 6.5c-15.8.85-30.7.67-41.7-5.9c-12.2-7.7-21.9-22.9-29.7-50.7m89.5 3.6c-.9 11.2 1.1 20.3 4.4 27.7c7.7.96 14.4 1.1 21.4 2.3c-5.4-6-10.2-15.2-9.2-28.8zm120.3 13.5l-10.9 12.5c8.2 7.2 10.5 15.8 10.5 23.1c-4.4-3.92-8.4-6.53-13.1-8.9c7.2 8.42 8.2 23.36 8.7 31.4l15.5 1.7s17.6-35.2-10.7-59.8m-80.7 69.35c-17.5 2-26.8-2.6-32.4 13.8c0 0 18.8 27.9 68.9 27.2c-2.8 11.4-1.5 19.8-1.5 29.9c0 33.6-27 62.9-86.5 62.9c-30.2 0-66.9 5.4-94.9 20.5c-19.9 10.7-35.47 26.2-42.36 47.7l7.81 10.9l14.95.2v61.7l-18.24 28.3l5.24 82h17.3l1.5-66c8.6-5 28.3-18 45.1-38c22.8-26.9 40.3-66 19.7-114.4l15.4-6.5c16.9 39.7 11 74.1-3.8 101.8c28.3-.9 52.6-2.7 73.2-6.1l-4.7-56.3l16.6-1.4l15.8 186.9h17.2l2.9-121.7c13.7-5.8 44.9-27.1 59.5-101.1c1.8-9 2.8-16.6 3.3-23.1c2.3-16.5 3.6-35.1 4-56.3l-24.5-7.7h75.3l7.3-16.5c-7.1.3-15.6-3.4-15.6-3.4l1.7-8h15.8l-85.5-44.3c-9.5 3.6-19.5 8.3-26.5 14c-5.6-4-25-16.5-52-17m95.5 226.6c-9.7 18.1-20.1 31.6-29.1 41.2l47.1 20.8l-20.9 47.5l15 7l33.4-64.8l-44.3-37.4c-.4-2.3-.9-6.8-1.2-14.3m-153.8 50.8c-11.3.7-23.3 1.2-36.1 1.4c-8.7 11.5-18.7 22.6-29.1 31.2l8.7 75h17.1v-65c7.3-6 24.9-21.3 39.4-42.6"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M426.353 45.894c-8.969.095-19.91 4.567-31.41 9.43c-25.134 10.628-30.824 23.015-37.95 37.133c8.482 4.036 15.74 10.27 21.727 17.762c8.672 10.848 15.098 24.363 20.451 39.345c9.563 26.764 15.67 58.434 21.848 88.18l28.812 3.615s38.02-28.257 40.22-47.99c.65-5.84-9.27-14.992-9.27-14.992s5.937-6.614 4.83-11.323c-1.252-5.326-10.38-14.755-10.38-14.755s2.699-6.325.099-10.178c-3.468-5.14-18.98-8.572-18.98-8.572c-1.734-1.69-1.576-8.596-.006-10.287c0 0 14.776-12.887 10.903-17.684c-7.036-8.714-18.633-19.625-18.633-19.625c-.26-30.99-9.153-40.198-22.261-40.059m-102.4 58.86c-47.7.281-69.23 71.742-94.848 86.466c-43.488 23.83-109.511-11.463-145.203 22.045c-36.712 34.467-47.593 68.766-32.047 135.63L32.918 405.23c-7.483 37.268-14.09 30.759-9.463 60.877c38.011-.97 75.93-1.63 113.888 0l2.664-16.361l-26.021-16.215c2.142-13.369 6.033-31.024 20.459-51.959c14.426-20.934 21.727-36.387 21.836-48.713l17.998.158c-.155 17.545-8.409 34.347-18.783 50.23c47.235 15.354 119.223 7.67 173.01-47c-9.46-29.17-21.687-58.052-37.315-79.72l14.598-10.53c35.673 51.447 55.01 132.403 65.963 186.274c-6.292 2.041-11.578 3.946-17.47 6.602c.338 9.09 1.043 18.16 1.65 27.234c31.173-2.124 62.215-.722 93.612 0c17.246-68.035-10.26-117.857-38.76-187.59c-20.847-73.492-18.395-161.324-74.122-172.496c-4.437-.89-8.667-1.291-12.71-1.267zm10.12 249.748c-5.42 5.297-12.046 10.358-19.609 15.297c-5.077 3.315-10.599 6.528-16.472 9.584L284.37 442.32l-10.905 4.906l-1.091 18.881h65.113l-1.73-38.625l14.767-6.658c-4.007-18.973-9.748-42.998-16.451-66.322m-186.929 42.72l15.645 68.885h92.91l-1.543-18.615l-24.672-5.783l-4.56-38.51c-26.065 3.93-53.18 3.051-77.78-5.977"/></svg></span><span class="big"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M420.8 26.91c-11.4.76-23.7 4.65-33.6 10.29c-5.3-4.86-13.5-10.52-19.3-6.11c-12.5 9.46-2.4 20.76 6.8 27.94c5.5 35.86 20.7 93.17-9.8 105.97C317 183.1 308.4 36.14 241 37.94c-40.4 1.08-22.6 59.65-62.6 61.65c-29.5 1.51-27.3-54.51-51.9-55.36c-25.9-.9-44.62 18.9-57.71 86.97c-25.63-.1-35.73 20.1-47.42 59.2c-11.686 39-3 115.6 1.2 162.4l7.87-76.3c2.43 12 6.19 24.1 11.91 36.7c3.91 18.7 5.44 37.4 5.81 56c-8.2 10.2-8.8 26.2-.42 35.5c-.92 26.8-2.67 53.5-1.68 80.3c34.48.5 66.04-1 99.54 0c1.8-11.9-14.9-20.4-34.3-30.3c.3-13.7.2-30.5 0-47.5c8.8-10.2 9-28.1-.2-36.8c.1-21.3.8-38.6 3.3-43.9c8-17.1 20.6-31.9 29.1-47.2c28.7 5.3 59.7 2.9 91.9-4.7l.7 85.5c-7.7 11.3-8 27.7.3 37.8c4.7 29 .6 58.1.8 87.1h58c2.3-15-22.5-23.1-34.6-30.1c0-22.1-3.9-38.8-.4-60.3c5-9.9 5.3-21.5.4-30.8c.9-33 3.3-66 10.7-99c1.6-.6 7.9-3.7 9.3-5.3l10.9 98.4c-5.6 11.9-4.4 27.3 4 36.7c6.6 30.1 4.5 59.5 7.9 89.6l61.2.8c.3-12.3-29.1-20-40.3-25.5c-6.4-21.4-5.7-43.1-6.7-64.9c8-12.1 7.6-28.9-1.1-39.5c.5-38.3 5.5-76.8 18.4-114.6c106.6-5.9 96.2-72 99.3-133.2c1.4-27.24 55.5 1.7 60-11.61c2.4-6.92 3.6-13.89 0-21.84c-8.6-19.29-23.9-20.32-36.7-20.63c-12.3-7.36-22.6-25.96-35.5-26.31zm6.7 19.58c4.9 2.64 3.8 7.47 2.7 10.11c-6.6 1.96-16.3-1.08-20.8-4.59c3.9-2.99 12.2-5.39 18.1-5.52M80.6 302.3c3.05 7.8 5.74 15.6 7.35 23.2c3.22 15.3 4.91 30.7 5.72 46.2c-7.48 10.3-7.78 26.1.59 35c-.25 21.6-1.3 43.2-1.52 64.7c-4.54-7.5-12.92-14-24.94-17.1c.16-14.4-.44-32.4-1.08-50.6c6.91-10.2 7.01-25.6-1.11-34.3c-.67-27-.34-49.4 3.78-54.1c3.95-4.5 7.67-8.8 11.21-13"/></svg></span><span class="small"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M242.29 27.29c-4.165 0-4.79.695-5.593 3.058s-.714 8.368 4.065 17.097c8.758 16 32.356 39.726 78.675 64.582c7.15-7.48 15.604-12.92 24.57-16.713c-25.48-14.076-44.05-29.58-58.892-42.158c-18.93-16.04-31.326-25.867-42.826-25.867zm-66.274 54.66c-3.815.007-4.68.864-5.07 1.355c-.39.49-1 1.882-.485 5.125c1.03 6.484 7.16 18.015 18 28.943c21.683 21.855 60.793 42.287 109.542 34.72c2.13-.33 4.725-.616 7.846 1.194c3.12 1.81 4.73 5.96 4.77 8.36c.076 4.807-1.495 6.874-2.722 9.546c-2.452 5.345-4.35 11.657-4.375 11.47v.003c1.98 15 14.374 26.28 32.396 34.63c18.023 8.353 40.75 13.004 58.875 14.737c12.552 1.2 27.23.995 40.9-1.388c-1.555-2.715-2.676-5.576-3.31-8.516c-1.763-8.156.105-16.39 4.093-23.327c6.392-11.12 18.112-19.685 32.36-22.83c-4.64-7.837-10.434-16.323-17.024-24.592c-19.92-24.992-47.433-46.955-67.978-47.384c-20.465-.427-44.107 6.055-57.367 24.242c-2.24 3.07-5.56 4.144-8.018 4.46c-2.457.318-4.623.1-6.92-.284c-4.592-.766-9.7-2.373-15.613-4.527c-11.825-4.308-26.625-10.89-42.127-17.774c-15.502-6.883-31.668-14.06-45.744-19.44s-26.546-8.735-32.027-8.724zm224.422 61.915a16 16 0 0 1 15.533 15.994a16 16 0 0 1-32 0a16 16 0 0 1 16.467-15.995zM39.79 190.777c-.804.006-2.017.25-4.017 1.24h-.002c-4.252 2.103-7.437 7.213-8.883 16.325c-1.447 9.11-.696 21.27 1.888 33.53c2.585 12.263 6.954 24.683 12.116 34.634c3.023 5.827 6.386 10.568 9.53 14.133c4.966-17.297 13.943-33.833 27.697-48.44a42.8 42.8 0 0 1-8.365-7.046c-7.05-7.717-11.604-16.873-15.648-24.877s-7.82-14.854-10.64-17.605c-1.408-1.376-2.22-1.714-2.99-1.84a4 4 0 0 0-.683-.055zm437.63 2.06c-11.655 1.13-21.29 7.89-25.342 14.936c-2.183 3.797-2.794 7.368-2.105 10.555c.51 2.36 1.71 4.797 4.408 7.29c11.853-4.564 21.157-11.42 26.145-20.938c-.286.42.182-1.32-.504-4.184c-.494-2.07-1.397-4.71-2.6-7.66zm-198.496 7.724a568 568 0 0 0-7.3.034c-71.537.806-120.588 13.47-152.624 32.187c-36.613 21.393-51.716 50.092-54.844 81.44c-3.128 31.346 6.6 65.513 22 94.56c14.84 27.988 35.094 51.027 51.97 62.22H312.19c-.134-1.91-.67-3.555-1.502-5.188c-1.637-3.21-4.918-6.56-10.032-9.687c-10.228-6.256-27.12-11.045-44.812-14.438c-17.693-3.392-36.175-5.596-50.625-8c-7.227-1.2-13.393-2.377-18.532-4.125c-2.57-.873-4.92-1.813-7.313-3.593c-2.392-1.782-5.313-5.385-5.313-9.97c0-2.61 1.27-4.982 2.375-6.22c1.107-1.236 2.03-1.74 2.75-2.124c1.442-.765 2.283-.952 3.125-1.156c1.686-.408 3.238-.605 5.125-.813c3.776-.414 8.714-.75 14.72-1.187c12.01-.875 28.107-2.106 44.968-4.688c33.722-5.162 69.382-16.778 81.156-36.437c6.403-10.69 5.69-20.67-.56-31.156c-6.253-10.487-18.818-20.728-35.72-27.376c-33.803-13.297-84.07-12.464-132.72 22.47l-10.5-14.627c33.327-23.93 67.99-33.66 99-33.78c18.608-.072 35.892 3.33 50.782 9.187c19.854 7.81 35.666 19.93 44.594 34.906c8.93 14.976 10.196 33.537.563 49.625c-17.64 29.45-58.476 39.55-93.876 44.97c-5.897.902-11.315 1.47-16.844 2.092c8.423 1.25 17.318 2.606 26.22 4.313c18.544 3.556 36.893 8.25 50.842 16.78c6.975 4.267 12.99 9.656 16.657 16.845c2.058 4.04 3.204 8.593 3.37 13.375h130.66c2.072-1.76 3.435-3.254 3.844-4.063c.538-1.064.46-1.178.25-2.062c-.423-1.77-3.667-6.165-7.78-11.125c-2.527-3.044-11.017-7.917-21.658-10.594c-10.64-2.677-23.344-3.65-34.25-2.22l-2.344.283l-2.218-.876c-6.667-2.715-11.864-9.652-12.25-16.313s1.89-12.352 4.72-18.467c5.655-12.23 14.802-26.366 22.186-42.72c7.384-16.352 12.907-34.52 11.72-53.843c-1.153-18.73-8.467-38.93-27.84-60.88c-.622-.052-1.248-.1-1.86-.16h-.002c-19.505-1.864-43.524-6.62-64.08-16.146c-15.233-7.06-29.065-17.167-36.415-31.074c-4.692-.1-9.332-.172-13.85-.18z"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M406.5 43.56c-2.8 0-5.3.53-7.2 1.56c2.7 19.56 4.6 24.05 20.1 34.39C398.5 118 412 129.5 305.1 116.2c-47.2-5.9-82.9 2.6-117.3 28.5c-48.3 36.4-64.3 56.8-89.6 123.5c-18.05 47.6.1 145.4-68.07 110.8c-6.44-2.2-13.28-2.6-7.86 6.6c9.53 14.7 27.36 25.1 49.94 16c35.39-14.4 32.49-62.8 58.49-121.2c9-20.5 29.5-69.3 48.8-46.7c6.6 7.8 13.8 23.8 10.1 31.4c-15.9 33.3-25.4 56.6-50.3 75.7c3.7 42.2 2.3 87.8-20.4 120.7l8.8 6.9c13.2-9.3 28.2-19 32.5-32.5c1-19.5 3.9-22 2.3-63.2c17.4-17.4 35.3-31.5 50.8-60.9c28.8-8.3 46.3-31.7 70.6-54.3c4.4-4.1 8.1-8.3 11.7-12.3c8-15.8 3.2-34.7-2.8-52.8c16 8.5 22.9 22.8 24.4 36.1c12.8-.6 23.5-1.9 34.6-5.3c-3.5-18.7 2.9-31 18.3-43.9c-9.1 24-12.2 30.4-4.8 39.3c.1-.1.3-.2.4-.2c4.8 9.7 4.7 19.1 4.9 29.4c-5.2 7.1-12.9 5.2-20 5.3l-15.4 19.5c13.3-1.7 51.6-9.4 51.8-15.4c.8-16.6 4.4-34.4-1-49.8c10.3-7.6 19.7-18.6 27.5-29.4c11-15.4 14.4-28.3 26.7-49.9c2.6-4.6 32.5 7.5 38 5.8c8.7-2.7 14.3-6.4 13.4-15.8c-.2-2.6-13.7-11.1-20.9-16.5c0 0 1.2-9.6-1.5-13.27c-4.2-5.75-19.8-9.42-19.8-9.42c-2.9-21.6-27.7-35.48-42.9-35.35m52.4 47.7c2.9 0 5.2 2.26 5.2 5c0 2.78-2.3 4.94-5.2 4.94s-5.2-2.16-5.2-4.94c0-2.74 2.3-4.98 5.2-5"/></svg></span><span class=""><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M468.958 108.958c-27.507 2.08-48.997 7.94-71.375 22.572c-5.333-2.214-12.62-17.738-16-16c-11.82 6.08-14.892 19.555-4.916 32.817l-59.084 9.916c-24.776 3.341-49.567 4.838-74.187 5.334c1.326 3.832 2.96 7.636 4.812 10.05c5.219 6.802 20.323 6.21 21.07 14.75c1.935 22.098-24.876 47.415-47.056 47.057c-15.401-.248-17.017-28.762-31.604-33.713c-19.097-6.482-41.62 18.77-59.699 9.832c-15.267-7.547-24.992-39.8-27.836-50.41c-10.213-.127-20.327-.142-30.316.035c-12.564.366-22.902 5.645-29.408 14.239c-8.676 11.458-11.652 26.658-13.254 42.925c-1.78 18.057 6.147 53.007 5.517 70.282c-.504 13.85-7.493 11.87-11.912 18.888c-13.52 21.47 8.894 20.83 17.014 5.56c12.482-23.473 4.253-63.11 7.195-92.974c1.855-35.76 10.597-23.937 15.664-24.588c-4.2 13.065-6.21 30.962-7 51.334c6.895-2.342 36.498-11.6 42.73-.174c6.872 12.598-27.802 22.016-23.878 35.819c2.464 8.666 22.95 2.378 24.582 11.238c3.322 18.035-32.13 38.713-42.236 44.209c.812 23.329 1.564 45.567 1.238 65.086H88.91c-4.234-16.543-12.038-49.944-4.06-55.084c21.425-18.091 29.836-37.484 42.732-56.428c8.755 2.556 16.92 4.787 24.782 6.672c3.553.972 7.244 1.771 10.984 2.44c24.859 4.967 61.553 5.678 90.783-.172c3.76 34.12 7.263 68.452 4.602 102.572h28.957c-12.375-26.902-4.263-65.044 13.892-86.27l44.934-33.462c24.881-16.384 42.93-37.996 55.982-63.38c30.402 3.413 57.086 3.29 77.192-.786l12.84-19.55c-24.257-17.857-43.3-36.585-62.948-58.13c10.063-14.533 25.027-22.765 39.375-32.506zm-39.375 54.572a8 8 0 1 1 0 16a8 8 0 0 1 0-16M366.2 183.481c5.029 9.822-26.17 10.808-24.933 21.772c.998 8.847 22.204 3.839 23.53 12.643c3.818 25.373-28.44 53.805-54.08 54.78c-14.262.544-34.902-14.06-32.308-28.093c2.605-14.092 34.551-1.657 40.383-14.748c4.724-10.603-18.352-22.01-12.992-32.307c6.264-12.032 30.364-22.553 41.934-22.646s15.606 3.347 18.466 8.6zm-26.585 126.346l-34.707 23.96l6.464 69.255h34.414c-11.783-22.454-15.58-55.506-6.171-93.215m-204.561 1.41c-6.047 12.184-14.147 21.97-22.174 31.242c5.97 3.235 11.648 5.414 17.154 6.614c11.218 2.443 21.636.333 29.948-4.408c10.056-5.737 17.521-14.452 24.115-23.368c-14.615-.869-32.96-2.962-49.043-10.08m24.252 52c-8.737 2.585-17.452 3.7-25.566 2.96c5.167 12.624 10.45 24.152 15.824 36.845h28.306c-10.393-18.48-16.148-29.285-18.564-39.805"/></svg></span><span class="small"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M206.135 23.568c-61.993.106-133.212 38.319-173.762 85.328c0 0 94.532-8.388 109.732 35.477c24.55 70.846-103.768 62.832-105.619 173.623c-1.394 83.471 89.36 169.758 176.1 169.812c4.214 1.405 181.953 0 181.953 0c19.783-.28 20.606-22.551-48.812-36.637c145.592-147.853-86.742-159.073-85.456-45.779c-17.956-18.803.577-99.816 97.692-95.832c32.91 23.48 51.817 27.373 88.56 19.284c6.982-1.537 12.05-25.665-5.462-27.064l-31.78-2.54c-28.106-25.677-34.818-36.477-6.67-57.463c68.87 18.058 77.047 12.076 77.016-13.33c-.03-24.855-9.527-90.633-65.832-93.815c-7.701-10.311 9.79-42.042-3.953-42.957c-19.014-1.266-50.482 28.417-46.266 43.787c-18.335 7.755-38.728 31.156-59.15 59.614c-69.316 25.43-119.49 142.639-120.15 170.632c-.579-182.435 153.242-180.594 140.216-244.77c-14.07-69.324-66.992-97.458-118.357-97.37M432.807 169.97c7.164 0 12.972 5.808 12.972 12.973c0 7.164-5.808 12.972-12.972 12.972c-7.165 0-12.973-5.808-12.973-12.972c0-7.165 5.808-12.973 12.973-12.973"/></svg></span><span class="big"><svg class="zx-ico " viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M299.8 98.69c-1.3 0-2.6 0-3.9.1c-51.6 2.71-102.1 60.91-146.9 67.51c-58.69 8.6-93.42 5.5-98.58 58.5c-1.56 15.5-8.47 22.6-13.19 38.4c-6.73 5.6-16.83 10-17.24 18.7c-.48 10.2-1.49 20.8 6 30l14.62-9.8c-.81-23.3 5.37-32.6 14.62-53.5c3.35 30.2-4.28 57-12.3 88.7c3.49 25.8 9.16 52.2 20.61 76h35.98c-21-23.1-33.71-50-22.11-76c8.76-1.2 21.3-3.5 28.89-10.6c13.6 33 17.7 57 40.1 86.6h40.5c-20.4-25.8-50.8-36.2-43.5-91.1c30.4.6 43 6.8 88.1-5.9l-2.8 35.6c6.8 23.8 24.3 41.7 38.4 61.4h38.6c-17.1-19.6-45.1-30.2-40.5-69.2l8.7-24.5c21.8 32.6 41.8 65.8 77.9 93.7h36c-22.2-23.5-63.8-48.7-63-93.7c22.7 4.5 29.8 9.8 41 6c8.9 23.8 19.1 44.8 37 56.6c21-23.5 25.5-35.7 26.2-66.7l22.5 14.2c6.3 4.6 19.9-5.4 18.8-12.7l-3.8-31.5c5.7-11.9 12.9-23.4 25.5-33.4c2.6-26.5-10-51.1-25.1-76.1c-5.4-9-32.2-6.8-49.9-12c-46.6-26.7-76.9-64.97-117.2-65.31m73.4 35.61l7.5 14.5c11.1 21.5 16.9 31.6 46.6 45.2c5.8 3.4 11.1 8.6 13.1 14c2 5.7 1.8 11.5.4 16.8c-2.8 11.1-15.8 22.6-25.3 19.7c-32.8-11-51.6-25-58.9-42.8s-1.6-36.5 8.3-53.4zm.2 38.1c-2.7 8.3-2.9 15.7-.2 22.4c4.3 10.4 17.2 21.9 46.2 32c4.1-6 7.2-13.2.4-16.4c-18.9-10-36.1-22.5-46.4-38m83.6 66.8c-3 9-.6 16.6 4.9 23.6c-7.7-1.5-18.1.4-20.2-7.9c-1.5-5.9 7.1-10.8 15.3-15.7"/></svg></span></div></div>
+</div>
+
+<div class="zx-ribbon">
+  <div class="zx-track">
+    <div style="display:flex"><span>Luceat Lux Vestra</span><span>Let your light shine</span><span>Cura personalis</span><span>Loyola College</span><span>Since 1925</span></div>
+    <div style="display:flex" aria-hidden="true"><span>Luceat Lux Vestra</span><span>Let your light shine</span><span>Cura personalis</span><span>Loyola College</span><span>Since 1925</span></div>
+  </div>
+</div>
+
+<section class="stats" aria-label="College at a glance">
+  <div class="wrap stats-row zx-four">
+    <p class="zx-spot"><strong>1925</strong><span>Founded by the Society of Jesus</span></p>
+    <p class="zx-spot"><strong>A++</strong><span>NAAC grade, 4th cycle (2021)</span></p>
+    <p class="zx-spot"><strong>8th</strong><span>NIRF 2024, college category</span></p>
+    <p class="zx-spot"><strong>1978</strong><span>Autonomous status</span></p>
+  </div>
+</section>
+
+<section class="zx-alt">
+  <div class="wrap zx-sec">
+    <h2 class="h2">What Loyola stands for</h2>
+    <div class="zx-grid2">
+      <article class="zx-box zx-spot"><h3>Who we are</h3><p>A government-aided Catholic minority institution run by the Society of Jesus, committed to holistic, transformative education for all, regardless of caste, creed or community.</p></article>
+      <article class="zx-box zx-spot"><h3>Our mission</h3><p>University education in a Jesuit atmosphere of academic rigour, forming men and women for others who lead with conscience and compassion.</p></article>
+      <article class="zx-box zx-spot"><h3>Community outreach</h3><p>Community service is a mandatory course: second-year undergraduate students each complete 90 hours, working with urban settlements around the campus.</p></article>
+      <article class="zx-box zx-spot"><h3>Jesuit heritage</h3><p>Named after Saint Ignatius of Loyola, founder of the Society of Jesus. <em lang="la">Cura personalis</em>, care for the whole person, guides every decision.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="wrap zx-sec zx-split">
+  <div>
+    <h2 class="h2">A century of light</h2>
+    <p class="lede">Milestones from the college's founding to its centenary.</p>
+  </div>
+  <ol class="zx-time">
+      <li><b>1925</b>Founded by Fr. Francis Bertram SJ with 75 students in Mathematics, History and Economics.</li>
+      <li><b>1944</b>Affiliated to the University of Madras; Science and Commerce streams added.</li>
+      <li><b>1978</b>Among the first eight colleges in India to receive autonomous status from the UGC.</li>
+      <li><b>2021</b>Accredited by NAAC with an A++ grade in the fourth cycle.</li>
+      <li><b>2024 to 2025</b>The college marks its centenary. Its centenary projects include the Loyola Research Endowment Fund and the Loyola Shyam Kothari Centenary Building.</li>
+  </ol>
+</section>
+
+<section class="zx-alt">
+  <div class="wrap zx-sec">
+    <h2 class="h2">Leadership</h2>
+    <div class="people" id="lead"></div>
+  </div>
+</section>
+
+<section class="zx-final">
+  <h2>Join us at ZENORA 26</h2>
+  <p>Hosted at Loyola College, Chennai.</p>
+  <div class="hero-actions">
+    <a href="register.html" class="btn btn-forest btn-lg">Register</a>
+    <a href="events.html" class="btn btn-outline btn-lg">See the events</a>
+  </div>
+</section>
+
+<p class="zx-credit">Animal icons from <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">game-icons.net</a>, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+
 </main>
 <div id="site-footer"></div>
+<button type="button" class="zx-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<script>
+/* ===== Visual effects. Independent of the server code below. ===== */
+(function () {
+  const q = (s, el = document) => el.querySelector(s);
+  const all = (s, el = document) => [...el.querySelectorAll(s)];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const hasIO = "IntersectionObserver" in window;
+  const hero = q(".hero");
+
+  /* Title letters drop in one by one */
+  const title = q(".hero-title");
+  if (false) {
+    const word = title.firstChild.textContent;
+    const box = document.createElement("span");
+    box.setAttribute("aria-hidden", "true");
+    [...word].forEach((ch, i) => {
+      const s = document.createElement("span");
+      s.className = "zx-letter"; s.style.setProperty("--i", i); s.textContent = ch;
+      box.appendChild(s);
+    });
+    title.setAttribute("aria-label", title.textContent);
+    title.replaceChild(box, title.firstChild);
+  }
+
+  /* Scroll progress, back to top, timeline line */
+  const bar = q(".zx-progress"), top = q(".zx-top"), steps = q(".steps");
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
+    top.classList.toggle("show", scrollY > 600);
+    if (!steps) return;
+    const r = steps.getBoundingClientRect();
+    steps.style.setProperty("--line", Math.min(1, Math.max(0, (innerHeight * 0.75 - r.top) / r.height)));
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+  top.addEventListener("click", () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }));
+
+  /* Reveal on scroll */
+  if (!calm && hasIO) {
+    const io = new IntersectionObserver((list) => list.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    all(".people, .stats-row p, .zx-box, .zx-time li, .zx-nums div, .h2, .steps li, .two-col .lede, .two-col .prose p, .zx-final h2").forEach((el, i) => {
+      el.classList.add("zx-reveal"); el.style.transitionDelay = (i % 4) * 90 + "ms"; io.observe(el);
+      el.addEventListener("transitionend", (ev) => { if (ev.propertyName === "translate") el.style.transitionDelay = ""; });
+    });
+  }
+
+  /* Spotlight and 3D tilt (mouse only) */
+  if (finePointer && !calm) {
+    all(".zx-spot").forEach((el) => el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", e.clientX - r.left + "px");
+      el.style.setProperty("--my", e.clientY - r.top + "px");
+    }));
+    const art = q(".hero-art"), tilt = q(".zx-tilt");
+    art.addEventListener("pointermove", (e) => {
+      const r = art.getBoundingClientRect();
+      tilt.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 14 + "deg");
+      tilt.style.setProperty("--rx", (0.5 - (e.clientY - r.top) / r.height) * 12 + "deg");
+    });
+    art.addEventListener("pointerleave", () => { tilt.style.setProperty("--rx", "0deg"); tilt.style.setProperty("--ry", "0deg"); });
+  }
+
+  /* Button ripple */
+  if (!calm) all("main .btn").forEach((b) => b.addEventListener("pointerdown", (e) => {
+    const r = b.getBoundingClientRect(), s = document.createElement("span");
+    s.className = "zx-ripple"; s.style.left = e.clientX - r.left + "px"; s.style.top = e.clientY - r.top + "px";
+    b.appendChild(s); setTimeout(() => s.remove(), 750);
+  }));
+
+  /* Moving DNA helix and floating particle network */
+  const rungs = q(".helix-rungs"), ha = q(".helix-a"), hb = q(".helix-b");
+  const lines = Array.from({ length: 41 }, (_, i) => {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", i * 30); l.setAttribute("x2", i * 30); rungs.appendChild(l); return l;
+  });
+  const wave = (x, phase) => 20 + 15 * Math.sin((x / 600) * Math.PI * 4 + phase);
+  function drawHelix(p) {
+    let a = "", b = "";
+    for (let x = 0; x <= 1200; x += 10) {
+      const c = x ? " L" : "M";
+      a += c + x + " " + wave(x, p).toFixed(1);
+      b += c + x + " " + wave(x, p + Math.PI).toFixed(1);
+    }
+    ha.setAttribute("d", a); hb.setAttribute("d", b);
+    lines.forEach((l, i) => { l.setAttribute("y1", wave(i * 30, p).toFixed(1)); l.setAttribute("y2", wave(i * 30, p + Math.PI).toFixed(1)); });
+  }
+  drawHelix(0);
+
+  const canvas = q(".zx-particles"), ctx = canvas.getContext("2d");
+  let w = 0, h = 0, dots = [], visible = true, running = false, mouse = null;
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const nw = hero.clientWidth, nh = hero.clientHeight;
+    const rebuild = nw !== w;
+    w = nw; h = nh;
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (rebuild) dots = Array.from({ length: Math.min(70, Math.round(w / 18)) }, () => ({
+      x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4, r: Math.random() * 2 + 1
+    }));
+  }
+  function link(a, b, max) {
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d < max) { ctx.strokeStyle = "rgba(8,124,99," + (1 - d / max) * 0.22 + ")"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  }
+  function frame(t) {
+    if (!visible) { running = false; return; }
+    drawHelix(t / 700);
+    ctx.clearRect(0, 0, w, h);
+    dots.forEach((d, i) => {
+      d.x = (d.x + d.vx + w) % w; d.y = (d.y + d.vy + h) % h;
+      ctx.fillStyle = i % 5 ? "rgba(8,124,99,.45)" : "rgba(233,165,45,.85)";
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
+      for (let j = i + 1; j < dots.length; j++) link(d, dots[j], 110);
+      if (mouse) link(d, mouse, 170);
+    });
+    requestAnimationFrame(frame);
+  }
+  const start = () => { if (!running && !calm) { running = true; requestAnimationFrame(frame); } };
+  if (!calm) {
+    size();
+    if ("ResizeObserver" in window) new ResizeObserver(size).observe(hero); else addEventListener("resize", size);
+    hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    hero.addEventListener("pointerleave", () => (mouse = null));
+    if (hasIO) new IntersectionObserver((l) => { visible = l[l.length - 1].isIntersecting; if (visible) start(); }).observe(hero);
+    start();
+  }
+
+  /* Cursor ring: follows the mouse smoothly and grows over links and buttons.
+     The normal pointer stays visible. */
+  if (finePointer && !calm) {
+    const ring = q(".zx-cursor");
+    let tx = 0, ty = 0, x = 0, y = 0, moving = false;
+    function follow() {
+      x += (tx - x) * 0.2; y += (ty - y) * 0.2;
+      ring.style.translate = x + "px " + y + "px";
+      moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.2;
+      if (moving) requestAnimationFrame(follow);
+    }
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX; ty = e.clientY;
+      if (!ring.classList.contains("show")) { x = tx; y = ty; ring.classList.add("show"); }
+      ring.classList.toggle("over", !!e.target.closest("a, button, summary, input, select, textarea"));
+      if (!moving) { moving = true; requestAnimationFrame(follow); }
+    }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => ring.classList.remove("show"));
+  }
+
+  /* Count-up numbers and live countdown, called by the data script */
+  const targets = new Map();
+  let statsSeen = !hasIO;
+  function count(el, end) {
+    if (calm) { el.textContent = end; return; }
+    const t0 = performance.now();
+    (function tick(t) {
+      const k = Math.min(1, Math.max(0, (t - t0) / 1600));
+      el.textContent = k < 1 ? Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString("en-IN") : end.toLocaleString("en-IN");
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  if (hasIO) {
+    const so = new IntersectionObserver((l) => {
+      if (l.some((e) => e.isIntersecting)) { statsSeen = true; targets.forEach((v, el) => count(el, v)); so.disconnect(); }
+    }, { threshold: 0.3 });
+    if (targets.size) so.observe(q(".stats-row"));
+  }
+
+  if (hasIO && !calm) {
+    const mo = new IntersectionObserver((l) => l.forEach((e) => {
+      if (e.isIntersecting) { count(e.target, Number(e.target.dataset.count)); mo.unobserve(e.target); }
+    }), { threshold: 0.6 });
+    all("[data-count]").forEach((el) => mo.observe(el));
+  }
+
+  window.ZXFX = {
+    stat(id, value) {
+      const el = document.getElementById(id), n = Number(value);
+      if (value === null || value === undefined || !Number.isFinite(n)) { el.textContent = value ?? 0; return; }
+      if (statsSeen) count(el, n); else targets.set(el, n);
+    },
+    countdown(date) {
+      /* Counts down to 00:00 IST on the festival date */
+      const end = new Date(date + "T00:00:00+05:30").getTime();
+      if (!(end > Date.now())) return;
+      const clock = document.getElementById("zx-clock");
+      let timer;
+      function tick() {
+        const left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+        const v = { d: Math.floor(left / 86400), h: Math.floor(left / 3600) % 24, m: Math.floor(left / 60) % 60, s: left % 60 };
+        for (const u in v) q('[data-u="' + u + '"]', clock).textContent = String(v[u]).padStart(2, "0");
+        if (!left) { clearInterval(timer); clock.classList.add("hidden"); }
+      }
+      clock.classList.remove("hidden");
+      timer = setInterval(tick, 1000);
+      tick();
+    }
+  };
+})();
+</script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/layout.js"></script>
-
 <script>
 
 (function () {
   const L = [["Rev. Dr. Antony Robinson, SJ", "Rector", "Spiritual and administrative oversight of the Loyola community.", "1Rl9mcD5vaSp4Ma3RkuDTcRLsRONPCH9R"],
     ["Rev. Dr. D. Thomas Alexander, SJ", "Secretary and Correspondent", "Visionary leadership in line with the college's Jesuit mission.", "12--dnP2bkubF5IfuHnALMJrIsvme9klM"],
-    ["Rev. Dr. A. Louis Arockiaraj, SJ", "Principal", "Leads academic excellence across 60+ programmes.", "1485FubqOgTWVVfn_wuP0hnt21FgpvXVo"]];
-  const ini = (n) => n.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("");
+    ["Rev. Dr. A. Louis Arockiaraj, SJ", "Principal", "Leads the academic life of the college.", "1485FubqOgTWVVfn_wuP0hnt21FgpvXVo"]];
+  const ini = (n) => n.replace(/\b(Rev|Dr)\.|\bSJ\b/g, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("");
   document.getElementById("lead").innerHTML = L.map(([n, d, t, id]) => `<div class="person"><div class="ph"><img src="https://lh3.googleusercontent.com/d/${id}" alt="${Z.esc(n)}" onerror="this.remove()">${Z.esc(ini(n))}</div><div class="b"><h3>${Z.esc(n)}</h3><div class="d">${Z.esc(d)}</div><p>${Z.esc(t)}</p></div></div>`).join("");
 })();
 
