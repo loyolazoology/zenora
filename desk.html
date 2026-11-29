@@ -29,7 +29,7 @@
       <div class="row"><div class="field"><label for="email">Email</label><input id="email" type="email"></div><div class="field"><label for="phone">Mobile number</label><input id="phone" inputmode="numeric"></div></div>
       <div class="row"><div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Choose</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div><div class="field"><label for="roll">Roll number</label><input id="roll"></div></div>
       <div class="row"><div class="field"><label for="level">Level</label><select id="level"><option value="">Choose</option><option value="UG">UG</option><option value="PG">PG</option><option value="Research">Research scholar</option></select></div><div class="field" id="yw"><label for="year">Year</label><select id="year"><option value="">Choose level first</option></select></div></div>
-      <div class="row"><div class="field"><label for="emg">Emergency contact</label><input id="emg" inputmode="numeric"></div><div class="field"><label for="food">Food</label><select id="food"><option value="">Choose</option><option>Vegetarian</option><option>Non-vegetarian</option></select></div></div>
+      <div class="row"><div class="field"><label for="emg">Emergency contact</label><input id="emg" inputmode="numeric"></div> </div>
       <div class="field"><label for="college">College</label><input id="college" list="cl" autocomplete="off"><datalist id="cl"></datalist></div>
       <div id="nc" class="hidden"><div class="alert alert-warn">College not on the list. Add its details; the admin will verify them.</div>
         <div class="field"><label for="ncw">Website</label><input id="ncw" placeholder="https://"></div><div class="field"><label for="nce">Official email</label><input id="nce" type="email"></div>
@@ -84,7 +84,7 @@ $("form").onsubmit = async (ev) => {
   ev.preventDefault(); msg.className = "hidden";
   const typed = $("college").value.trim(), known = match();
   const chosen = [...document.querySelectorAll("[data-e]:checked")].map((c) => { const i = c.dataset.e, e = events[i], team = String(e.type).toLowerCase() === "team"; return team ? { event_id: e.event_id, action: document.querySelector(`[data-a="${i}"]`).value, code: document.querySelector(`[data-c="${i}"]`).value } : { event_id: e.event_id }; });
-  const d = { tag_id: $("tag").value, name: $("name").value, email: $("email").value, phone: $("phone").value, gender: $("gender").value, roll_no: $("roll").value, level: $("level").value, year: $("year").value, emergency_contact: $("emg").value, food: $("food").value, events: chosen };
+  const d = { tag_id: $("tag").value, name: $("name").value, email: $("email").value, phone: $("phone").value, gender: $("gender").value, roll_no: $("roll").value, level: $("level").value, year: $("year").value,  emergency_contact: $("emg").value, events: chosen };
   if (known) d.college_code = known.code; else if (typed) d.new_college = { name: typed, website: $("ncw").value, email: $("nce").value, address: $("nca").value, status: $("ncs").value };
   const b = $("submit"); b.disabled = true; b.textContent = "Registering...";
   try {
