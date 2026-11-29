@@ -50,7 +50,6 @@
           </div>
           <div class="row">
             <div class="field"><label for="p-emergency">Emergency contact</label><input id="p-emergency" inputmode="numeric"></div>
-            <div class="field"><label for="p-food">Food preference</label><select id="p-food"><option value="">Choose</option><option>Vegetarian</option><option>Non-vegetarian</option></select></div>
           </div>
           <div><button class="btn btn-outline btn-sm" type="submit">Save details</button></div>
         </form>
@@ -82,7 +81,7 @@
     if (!me.college_verified) notes += '<div class="alert alert-warn">Your college is waiting for verification by the organisers. You can continue to register for events.</div>';
     $("notes").innerHTML = notes;
     $("sec-link").classList.toggle("hidden", me.secretary_status !== "approved");
-    $("p-name").value = me.name; $("p-phone").value = me.phone; $("p-emergency").value = me.emergency_contact; $("p-food").value = me.food;
+    $("p-name").value = me.name; $("p-phone").value = me.phone;  $("p-emergency").value = me.emergency_contact;
   }
   async function regs() {
     const rows = await Z.api("myRegistrations", {}, true);
@@ -121,7 +120,7 @@
   $("pform").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     try {
-      me = await Z.api("updateProfile", { name: $("p-name").value, phone: $("p-phone").value, emergency_contact: $("p-emergency").value, food: $("p-food").value }, true);
+      me = await Z.api("updateProfile", { name: $("p-name").value, phone: $("p-phone").value, emergency_contact: $("p-emergency").value }, true);
       paint(); Z.show(msg, "ok", "Details saved.");
     } catch (e) { Z.show(msg, "err", e.message); }
   });
