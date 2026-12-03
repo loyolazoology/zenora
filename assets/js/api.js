@@ -2,6 +2,18 @@
 (function () {
   const TOKEN_KEY = "zenora_token";
   const STAFF_KEY = "zenora_staff_token";
+  // Small "Working..." pill + top bar shown whenever a request is in flight.
+  let pending = 0, indicator = null;
+  function busy(delta) {
+    pending = Math.max(0, pending + delta);
+    if (!indicator) {
+      indicator = document.createElement("div");
+      indicator.id = "zbusy"; indicator.setAttribute("role", "status"); indicator.setAttribute("aria-live", "polite");
+      indicator.innerHTML = '<span class="spinner"></span><span>Working...</span>';
+      document.body.appendChild(indicator);
+    }
+    indicator.classList.toggle("on", pending > 0);
+  }
   const Z = {
     token: () => localStorage.getItem(TOKEN_KEY) || "",
     setToken: (t) => localStorage.setItem(TOKEN_KEY, t),
@@ -11,6 +23,11 @@
     logout() { localStorage.removeItem(TOKEN_KEY); location.href = "index.html"; },
 
     async api(action, data = {}, withToken = false) {
+      busy(1);
+      try { return await Z._api(action, data, withToken); } finally { busy(-1); }
+    },
+
+    async _api(action, data = {}, withToken = false) {
       const url = window.ZENORA_CONFIG.API_URL;
       if (!url || url.startsWith("PASTE")) throw new Error("The website is not connected to the server yet (see config.js).");
       let res;

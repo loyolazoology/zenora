@@ -90,24 +90,94 @@ window.ZADMIN_EXTRA = function (h) {
     }));
   }
 
-  /* ---------- attendance ---------- */
+  /* ---------- attendance (QR lists, manual entry, sign sheet) ---------- */
   async function tAtt() {
-    panel.innerHTML = `<p style="margin-bottom:12px"><a class="btn btn-forest btn-sm" href="scan.html" target="_blank">Open the scanner</a></p>
+    panel.innerHTML = `<p class="btn-row" style="margin-bottom:14px"><a class="btn btn-forest btn-sm" href="scan.html" target="_blank">Open the scanner</a></p>
       <div class="row narrow"><div class="field"><label for="at">List</label><select id="at"><option value="day">Day entry</option><option value="valedictory">Valedictory</option><option value="event">An event</option></select></div>
       <div class="field hidden" id="aevw"><label for="aev">Event</label><select id="aev">${await evOpts()}</select></div></div>
-      <p style="margin-bottom:12px"><button class="btn btn-forest btn-sm" id="show">Show</button> <button class="btn btn-outline btn-sm hidden" id="dl">Download CSV</button> <span id="sum"></span></p><div id="out"></div>`;
-    $("at").onchange = () => $("aevw").classList.toggle("hidden", $("at").value !== "event");
-    let last;
-    $("show").onclick = async () => {
+      <p class="btn-row" style="margin-bottom:14px"><button class="btn btn-forest btn-sm" id="show">Show list</button> <button class="btn btn-outline btn-sm" id="sign">Print sign sheet</button> <button class="btn btn-outline btn-sm hidden" id="dl">Download CSV</button> <span id="sum"></span></p>
+      <div class="card" style="margin-bottom:18px"><strong>Mark present without a QR</strong> <small style="color:var(--muted)">for a lost QR, a dead phone or a late entry. Uses the list chosen above.</small>
+        <div class="field" style="margin:10px 0 6px"><input id="q" placeholder="Search name, ID, phone or email" autocomplete="off"></div><div id="found"></div></div>
+      <div id="out"></div>`;
+    const params = () => ({ type: $("at").value, event_id: $("aev").value });
+    const place = (r, cls) => `<button class="btn ${cls} btn-sm" data-u="${E(r.user_id)}">${cls === "btn-danger" ? "Undo" : "Mark present"}</button>`;
+    let last = null;
+    $("at").onchange = () => { $("aevw").classList.toggle("hidden", $("at").value !== "event"); $("out").innerHTML = ""; $("dl").classList.add("hidden"); $("sum").textContent = ""; };
+    async function mark(userId, present) {
+      try { const r = await A("a_attMark", { ...params(), user_id: userId, present }); ok(r.already ? r.name + " was already marked." : (present ? r.name + " marked present." : "Attendance removed for " + r.name + ".")); if (last) show(); } catch (e) { bad(e); }
+    }
+    async function show() {
       try {
-        last = await A("a_attendance", { type: $("at").value, event_id: $("aev").value });
-        const cols = [{ h: "ID", k: "user_id" }, { h: "Name", k: "name" }, { h: "College", k: "college" }, { h: "Time", f: (r) => E(String(r.time).replace("T", " ")), csv: (r) => r.time }];
-        $("sum").textContent = last.present.length + " present" + ($("at").value === "event" ? ", " + last.absent.length + " registered but not marked" : "") + ", " + last.duplicates + " duplicate scan(s)";
-        $("out").innerHTML = "<h3>Present</h3>" + table(cols, last.present) + ($("at").value === "event" ? "<h3 style='margin-top:20px'>Registered, not marked present</h3>" + table([{ h: "ID", k: "user_id" }, { h: "Name", k: "name" }, { h: "College", k: "college" }, { h: "Phone", k: "phone" }], last.absent) : "");
+        const p = params(); last = await A("a_attendance", p);
+        const cols = [{ h: "ID", k: "user_id" }, { h: "Name", k: "name" }, { h: "College", k: "college" }, { h: "Time", f: (r) => E(String(r.time).replace("T", " ")), csv: (r) => r.time }, { h: "By", k: "by" }, { h: "", f: (r) => place(r, "btn-danger"), csv: () => "" }];
+        $("sum").textContent = last.present.length + " present" + (p.type === "event" ? ", " + last.absent.length + " registered but not marked" : "") + ", " + last.duplicates + " duplicate scan(s)";
+        $("out").innerHTML = "<h3>Present</h3>" + table(cols, last.present) + (p.type === "event" ? "<h3 style='margin-top:20px'>Registered, not marked present</h3>" + table([{ h: "ID", k: "user_id" }, { h: "Name", k: "name" }, { h: "College", k: "college" }, { h: "Phone", k: "phone" }, { h: "", f: (r) => place(r, "btn-forest") }], last.absent) : "");
         last.cols = cols; $("dl").classList.remove("hidden");
+        $("out").querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => mark(b.dataset.u, b.classList.contains("btn-forest"))));
       } catch (e) { bad(e); }
-    };
+    }
+    $("show").onclick = show;
+    $("sign").onclick = () => { const p = params(); window.open("signsheet-print.html?event=" + encodeURIComponent(p.type === "event" ? p.event_id : p.type), "_blank"); };
     $("dl").onclick = () => csv("attendance.csv", last.cols, last.present);
+    let qt; $("q").oninput = () => { clearTimeout(qt); qt = setTimeout(async () => {
+      try { const r = await A("a_attSearch", { q: $("q").value }); $("found").innerHTML = r.map((u) => `<div class="sched-row" style="grid-template-columns:1fr auto"><div><strong>${E(u.name)}</strong> <small>${E(u.user_id)} | ${E(u.college)} | ${E(u.phone)}</small></div><button class="btn btn-forest btn-sm" data-m="${E(u.user_id)}">Mark present</button></div>`).join("") || "<small>No match.</small>"; $("found").querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => mark(b.dataset.m, true))); } catch (e) { bad(e); }
+    }, 350); };
+  }
+
+  /* ---------- participants: list, full edit, college transfer, registrations, delete ---------- */
+  async function tPeople() {
+    let rows = await A("a_participants");
+    function list() {
+      const cols = [{ h: "ID", k: "user_id" }, { h: "Name", f: (r) => `<strong>${E(r.name)}</strong>`, csv: (r) => r.name }, { h: "College", k: "college" }, { h: "Level", f: (r) => E(r.level) + (r.year ? " " + E(r.year) : ""), csv: (r) => r.level + " " + r.year },
+        { h: "Phone", k: "phone" }, { h: "Email", k: "email" }, { h: "Events", k: "events" }, { h: "Verified", f: (r) => (r.verified ? "Yes" : "No"), csv: (r) => (r.verified ? "Yes" : "No") },
+        { h: "ID card", f: (r) => (r.id_image ? `<a href="${E(r.id_image)}" target="_blank" rel="noopener">View</a>` : ""), csv: (r) => r.id_image }, { h: "", f: (r) => `<button class="btn btn-outline btn-sm" data-o="${E(r.user_id)}">Open</button>`, csv: () => "" }];
+      const colleges = [...new Set(rows.map((r) => r.college))].sort();
+      panel.innerHTML = `<p class="btn-row" style="margin-bottom:12px"><input id="q" placeholder="Search name, college, ID, phone, email" style="max-width:320px"> <select id="cf" style="max-width:260px"><option value="">All colleges</option>${colleges.map((c) => `<option>${E(c)}</option>`).join("")}</select> <button class="btn btn-outline btn-sm" id="dl">Download CSV</button> <span id="count"></span></p><div id="list"></div>`;
+      let shown = rows;
+      const draw = () => { $("list").innerHTML = table(cols, shown); $("count").textContent = shown.length + " of " + rows.length; $("list").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => detail(b.dataset.o))); };
+      const filt = () => { const s = $("q").value.toLowerCase(), c = $("cf").value; shown = rows.filter((r) => (!c || r.college === c) && (!s || [r.name, r.college, r.user_id, r.email, r.phone].join(" ").toLowerCase().includes(s))); draw(); };
+      $("q").oninput = filt; $("cf").onchange = filt; $("dl").onclick = () => csv("participants.csv", cols, shown); draw();
+    }
+    async function detail(id) {
+      panel.innerHTML = '<div class="loading"><span class="spinner"></span> Loading participant...</div>';
+      try { drawDetail(await A("a_participantDetail", { user_id: id })); } catch (e) { bad(e); list(); }
+    }
+    function drawDetail(d) {
+      const u = d.user, active = d.registrations.filter((r) => r.status === "registered");
+      const opt = (arr, v) => arr.map((x) => `<option ${String(v) === String(x) ? "selected" : ""}>${E(x)}</option>`).join("");
+      panel.innerHTML = `<div class="crumb"><button class="btn btn-outline btn-sm" id="back">All participants</button><h2 class="display" style="font-size:1.6rem;color:var(--forest)">${E(u.name)}</h2><span class="tag">${E(u.user_id)}</span>${u.source === "on-spot" ? '<span class="tag">on-spot</span>' : ""}${u.secretary_status ? `<span class="tag">Secretary: ${E(u.secretary_status)}</span>` : ""}${u.id_image ? `<a href="${E(u.id_image)}" target="_blank" rel="noopener">ID card</a>` : ""}</div>
+        <div class="card form" style="margin-bottom:18px"><h3>Details</h3>
+          <div class="row"><div class="field"><label for="p_name">Name</label><input id="p_name" value="${E(u.name)}"></div><div class="field"><label for="p_email">Email</label><input id="p_email" type="email" value="${E(u.email)}"></div></div>
+          <div class="row"><div class="field"><label for="p_phone">Mobile number</label><input id="p_phone" value="${E(u.phone)}"></div>
+            <div class="field"><label for="p_college">College</label><select id="p_college">${d.colleges.map((c) => `<option value="${E(c.code)}" ${c.code === u.college_code ? "selected" : ""}>${E(c.name)}</option>`).join("")}</select><small>Changing this moves the participant to the other college. Not possible while they are in a team.</small></div></div>
+          <div class="row"><div class="field"><label for="p_gender">Gender</label><select id="p_gender"><option value=""></option>${opt(["Male", "Female", "Other", "Prefer not to say"], u.gender)}</select></div>
+            <div class="field"><label for="p_roll">Roll number</label><input id="p_roll" value="${E(u.roll_no)}"></div></div>
+          <div class="row"><div class="field"><label for="p_level">Level</label><select id="p_level"><option value=""></option>${opt(["UG", "PG", "Research"], u.level)}</select></div>
+            <div class="field"><label for="p_year">Year</label><select id="p_year"><option value=""></option>${opt([1, 2, 3], u.year)}</select></div></div>
+          <div class="row"><div class="field"><label for="p_emg">Emergency contact</label><input id="p_emg" value="${E(u.emergency_contact)}"></div><div class="field"><label for="p_pw">Set a new password (optional)</label><input id="p_pw" type="text" placeholder="Leave blank to keep"></div></div>
+          <div class="btn-row"><button class="btn btn-forest" id="save">Save changes</button><button class="btn btn-danger" id="del">Delete participant</button></div></div>
+        <div class="card" style="margin-bottom:18px"><h3>Events</h3>
+          ${table([{ h: "Event", f: (r) => `<strong class="${r.status !== "registered" ? "status-cancelled" : ""}">${E(r.creative_title || r.name)}</strong><br><small>${E(r.mode)} | ${E(r.type)}${r.status !== "registered" ? " | cancelled" : ""}</small>` }, { h: "When", f: (r) => E([r.date, r.time].filter(Boolean).join(" ")) },
+            { h: "Team", f: (r) => (r.team ? `${r.team.is_leader ? "Leader" : "Member"}, ${r.team.size} member(s): ${E(r.team.members.join(", "))}${r.team.is_leader ? " | code " + E(r.team.join_code) : ""}${r.team.incomplete ? " | incomplete" : ""}` : "") },
+            { h: "", f: (r) => (r.status === "registered" ? `<button class="btn btn-danger btn-sm" data-c="${E(r.reg_id)}" data-l="${r.team && r.team.is_leader ? 1 : 0}">${r.team && r.team.is_leader ? "Cancel team" : "Cancel"}</button>` : "") }], d.registrations)}
+          <div class="row" style="margin-top:14px;align-items:end"><div class="field" style="margin:0"><label for="a_ev">Register for another event</label><select id="a_ev">${d.events.map((e) => `<option value="${E(e.event_id)}" data-t="${E(e.type)}">${E((e.creative_title || e.name) + " (" + e.type + ")")}</option>`).join("")}</select></div>
+            <div class="btn-row"><select id="a_act" class="hidden" style="max-width:150px"><option value="create">Create team</option><option value="join">Join team</option></select><input id="a_code" class="hidden" placeholder="Team code" style="max-width:130px"><button class="btn btn-forest btn-sm" id="a_add">Register</button></div></div>
+          <small style="color:var(--muted)">Staff registrations ignore deadlines and finalization but still respect each college's quota.</small></div>
+        <div class="row"><div class="card"><h3>Attendance</h3>${table([{ h: "Type", f: (a) => E(a.type + (a.event ? ": " + a.event : "")) }, { h: "Time", f: (a) => E(String(a.time).replace("T", " ")) }, { h: "By", f: (a) => E(a.by) + (a.duplicate ? " (duplicate)" : "") }], d.attendance)}</div>
+          <div class="card"><h3>Uploads</h3>${table([{ h: "Event", k: "event" }, { h: "Uploaded", f: (x) => E(String(x.uploaded_at).replace("T", " ")) }, { h: "Open", f: (x) => (x.url ? `<a href="${E(x.url)}" target="_blank" rel="noopener">Open</a>` : "") }], d.uploads)}</div></div>`;
+      $("back").onclick = async () => { rows = await A("a_participants"); list(); };
+      const syncAdd = () => { const t = String($("a_ev").selectedOptions[0].dataset.t).toLowerCase() === "team"; $("a_act").classList.toggle("hidden", !t); $("a_code").classList.toggle("hidden", !t || $("a_act").value !== "join"); };
+      $("a_ev").onchange = syncAdd; $("a_act").onchange = syncAdd; syncAdd();
+      const apply = async (name, payload, okMsg) => { try { const r = await A(name, payload); ok(okMsg); drawDetail(r); } catch (e) { bad(e); } };
+      $("save").onclick = () => apply("a_participantSave", { user_id: u.user_id, name: $("p_name").value, email: $("p_email").value, phone: $("p_phone").value, college_code: $("p_college").value, gender: $("p_gender").value, level: $("p_level").value, year: $("p_year").value, roll_no: $("p_roll").value, emergency_contact: $("p_emg").value, new_password: $("p_pw").value }, "Saved.");
+      $("a_add").onclick = () => apply("a_regAdd", { user_id: u.user_id, event_id: $("a_ev").value, action: $("a_act").value, code: $("a_code").value }, "Registered.");
+      panel.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { if (!confirm(b.dataset.l === "1" ? "Cancel the whole team? Every member is removed." : "Cancel this registration?")) return; apply("a_regCancel", { reg_id: b.dataset.c }, "Cancelled."); }));
+      $("del").onclick = async () => {
+        if (!confirm("Delete " + u.name + " (" + u.user_id + ")?\n\nAll their registrations are cancelled (teams they lead are cancelled too) and the account is removed. This cannot be undone.")) return;
+        try { await A("a_participantDelete", { user_id: u.user_id }); ok(u.name + " was deleted."); rows = await A("a_participants"); list(); } catch (e) { bad(e); }
+      };
+    }
+    list();
   }
 
   /* ---------- marks ---------- */
@@ -266,7 +336,7 @@ window.ZADMIN_EXTRA = function (h) {
 
   return {
     schedule: ["Schedule", tSchedule], announcements: ["Announcements", tAnn], contacts: ["Contacts", tContacts], invitations: ["HoD invitations", tInv],
-    volunteers: ["Volunteers", tVol], attendance: ["Attendance", tAtt], marks: ["Mark sheets", tMarks], results: ["Results", tResults],
+    participants: ["Participants", tPeople], volunteers: ["Volunteers", tVol], attendance: ["Attendance", tAtt], marks: ["Mark sheets", tMarks], results: ["Results", tResults],
     certificates: ["Certificate lists", tCert], uploads: ["Uploads", tUploads], feedback: ["Feedback", tFeedback], desk: ["Tags and desk", tDesk], audit: ["Audit log", tAudit]
   };
 };
