@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="assets/img/zenora-artwork.jpg">
+<link rel="apple-touch-icon" href="assets/img/zenora-artwork.jpg">
+<meta property="og:title" content="ZENORA 26 | Where every species has a place">
+<meta property="og:image" content="https://zenora26.vercel.app/assets/img/zenora-artwork.jpg">
+<meta name="theme-color" content="#101b35">
+<title>Attendance sign sheet | ZENORA 26</title>
+<meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/zenora.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="section wrap wide">
+  <div class="no-print"><div id="msg" class="hidden" role="alert"></div><p style="margin-bottom:14px"><button class="btn btn-forest btn-sm" id="print">Print</button> <a class="btn btn-outline btn-sm" href="admin.html">Back to staff portal</a></p></div>
+  <div id="sheet"><div class="loading"><span class="spinner"></span> Preparing the sheet...</div></div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/layout.js"></script>
+
+<script>
+
+const NEXT = location.pathname.split("/").pop();
+if (!Z.staffToken()) location.replace("admin.html?next=" + NEXT);
+const A = (a, d) => Z.api(a, d || {}, "staff");
+const $ = (id) => document.getElementById(id);
+function authFail(e) { if (e.code === "AUTH") { location.replace("admin.html?next=" + NEXT); return true; } return false; }
+
+$("print").onclick = () => window.print();
+(async () => {
+  const id = new URLSearchParams(location.search).get("event") || "day";
+  try {
+    const d = await A("a_signSheet", { event_id: id });
+    const team = d.rows.some((r) => r.team);
+    $("sheet").innerHTML = `<h1 class="display" style="color:var(--forest);font-size:1.7rem">ZENORA 26 | Attendance sign sheet</h1><h2 style="font-size:1.25rem">${Z.esc(d.title)}</h2><p>${Z.esc(d.subtitle)}</p><p style="margin:6px 0 12px">Total: ${d.rows.length}</p>
+      <div class="table-wrap"><table class="mtable"><thead><tr><th>No.</th><th>ID</th><th>Name</th><th>College</th>${team ? "<th>Team</th>" : ""}<th>Phone</th><th style="min-width:180px">Signature</th></tr></thead>
+      <tbody>${d.rows.map((r, i) => `<tr style="height:34px"><td>${i + 1}</td><td>${Z.esc(r.user_id)}</td><td>${Z.esc(r.name)}</td><td>${Z.esc(r.college)}</td>${team ? `<td>${Z.esc(r.team)}</td>` : ""}<td>${Z.esc(r.phone)}</td><td></td></tr>`).join("")}</tbody></table></div>
+      <p style="margin-top:34px">Volunteer name and signature: ______________________________ &nbsp;&nbsp; Date: ______________</p>`;
+  } catch (e) { $("sheet").innerHTML = ""; if (!authFail(e)) Z.show($("msg"), "err", e.message); }
+})();
+
+</script>
+</body>
+</html>

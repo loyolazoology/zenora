@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="assets/img/zenora-artwork.jpg">
+<link rel="apple-touch-icon" href="assets/img/zenora-artwork.jpg">
+<meta property="og:title" content="ZENORA 26 | Where every species has a place">
+<meta property="og:image" content="https://zenora26.vercel.app/assets/img/zenora-artwork.jpg">
+<meta name="theme-color" content="#101b35">
 <title>Upload your entry | ZENORA 26</title>
 <meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +40,7 @@
   async function load() {
     try {
       const rows = await Z.api("myUploads", {}, true);
-      if (!rows.length) { list.innerHTML = '<div class="card"><p>You are not registered for any online event that needs an upload. <a href="events.html">Browse events</a></p></div>'; return; }
+      if (!rows.length) { list.innerHTML = '<div class="card"><p>No upload is waiting for you. This page lists the <strong>online events you are registered for</strong> that take uploads.</p><p style="margin-top:8px">Registered for an online event but see nothing here? The organisers must switch on <em>Online upload required</em> for that event. Please contact them.</p><p style="margin-top:8px"><a href="events.html">Browse events</a></p></div>'; return; }
       list.innerHTML = rows.map((e, i) => `<div class="card" style="margin-bottom:18px"><h2 style="font-size:1.35rem;color:var(--forest)">${Z.esc(e.creative_title || e.name)}</h2>
         <p style="color:var(--muted)">${e.types.length ? "Allowed: " + e.types.map(Z.esc).join(", ") + ". " : ""}Up to ${e.max_mb} MB.${e.deadline ? " Deadline: " + Z.esc(Z.fmtDate(e.deadline)) + "." : ""}${e.is_team ? " One entry per team." : ""}</p>
         ${e.current ? `<div class="alert alert-ok">Submitted ${Z.esc(String(e.current.uploaded_at).replace("T", " "))} (${Z.esc(e.current.file_type)}${e.current.size_kb ? ", " + e.current.size_kb + " KB" : ""}). Uploading again replaces it.</div>` : '<div class="alert alert-warn">Nothing uploaded yet.</div>'}

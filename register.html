@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="assets/img/zenora-artwork.jpg">
+<link rel="apple-touch-icon" href="assets/img/zenora-artwork.jpg">
+<meta property="og:title" content="ZENORA 26 | Where every species has a place">
+<meta property="og:image" content="https://zenora26.vercel.app/assets/img/zenora-artwork.jpg">
+<meta name="theme-color" content="#101b35">
 <title>Create your account | ZENORA 26</title>
 <meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,7 +69,6 @@
       <div class="row">
         <div class="field"><label for="emergency_contact">Emergency contact number</label><input id="emergency_contact" name="emergency_contact" inputmode="numeric"></div>
       </div>
-      <div class="field"><label for="accommodation">Do you need accommodation?</label><select id="accommodation" name="accommodation"><option value="">Choose</option><option>No</option><option>Yes</option></select></div>
       <div class="field"><label class="check"><input type="checkbox" id="wants_secretary"> I am my college's Cultural Secretary (needs approval from the organisers)</label>
         <small>Cultural Secretaries can see which events their college's students registered for and finalize the list.</small></div>
     </fieldset>
@@ -127,7 +131,7 @@
       hp: form.hp.value, name: $("name").value, email: $("email").value, phone: $("phone").value,
       password: $("password").value, gender: $("gender").value, level: $("level").value, year: $("year").value,
       roll_no: $("roll_no").value, emergency_contact: $("emergency_contact").value,
-      accommodation: $("accommodation").value, wants_secretary: $("wants_secretary").checked
+      wants_secretary: $("wants_secretary").checked
     };
     if (known) data.college_code = known.code;
     else data.new_college = { name: typed, website: $("nc_website").value, email: $("nc_email").value, address: $("nc_address").value, status: $("nc_status").value };

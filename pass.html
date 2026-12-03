@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="assets/img/zenora-artwork.jpg">
+<link rel="apple-touch-icon" href="assets/img/zenora-artwork.jpg">
+<meta property="og:title" content="ZENORA 26 | Where every species has a place">
+<meta property="og:image" content="https://zenora26.vercel.app/assets/img/zenora-artwork.jpg">
+<meta name="theme-color" content="#101b35">
 <title>My QR pass | ZENORA 26</title>
 <meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +45,7 @@
   try {
     const p = await Z.api("pass", { token: t });
     $("uid").textContent = p.user_id; $("who").textContent = p.name; $("code").textContent = p.qr_code;
-    $("college").textContent = [p.college_name, p.level + (p.year ? " year " + p.year : "")].join(", ");
+    $("college").textContent = [p.college_name, p.level + (p.year ? " year " + p.year : "")].filter(Boolean).join(", ");
     new QRCode($("qr"), { text: p.qr, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
     $("card").classList.remove("hidden");
   } catch (e) { Z.show($("msg"), "err", e.message); }

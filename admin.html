@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="assets/img/zenora-artwork.jpg">
+<link rel="apple-touch-icon" href="assets/img/zenora-artwork.jpg">
+<meta property="og:title" content="ZENORA 26 | Where every species has a place">
+<meta property="og:image" content="https://zenora26.vercel.app/assets/img/zenora-artwork.jpg">
+<meta name="theme-color" content="#101b35">
 <title>Staff portal | ZENORA 26</title>
 <meta name="description" content="ZENORA 26, the intercollegiate zoology department festival at Loyola College, Chennai. Where every species has a place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +19,7 @@
 <div id="site-header"></div>
 <main id="main">
 
-<section class="section wrap">
+<section class="section wrap wide">
   <h1 class="page-title">Staff portal</h1>
   <div id="msg" class="hidden" role="alert"></div>
 
@@ -27,8 +32,10 @@
 
   <div id="app" class="hidden">
     <p style="margin-bottom:14px"><span id="who" style="font-weight:600"></span> <button class="link-quiet" id="a-out" style="color:var(--forest);text-decoration:underline">Log out</button></p>
-    <div class="chips" id="tabs" role="tablist"></div>
-    <div id="panel"></div>
+    <div class="admin-layout">
+      <nav class="side" id="tabs" role="tablist" aria-label="Staff modules"></nav>
+      <div id="panel" style="min-width:0"></div>
+    </div>
   </div>
 </section>
 
@@ -144,7 +151,7 @@
   async function tParticipants() {
     const rows = await A("a_participants");
     const cols = [{ h: "ID", k: "user_id" }, { h: "Name", k: "name" }, { h: "College", k: "college" }, { h: "Level", f: (r) => E(r.level) + (r.year ? " " + E(r.year) : ""), csv: (r) => r.level + " " + r.year }, { h: "Phone", k: "phone" }, { h: "Email", k: "email" },
-      { h: "Gender", k: "gender" }, { h: "Food", k: "food" }, { h: "Stay", k: "accommodation" }, { h: "Events", k: "events" }, { h: "Verified", f: (r) => (r.verified ? "Yes" : "No"), csv: (r) => (r.verified ? "Yes" : "No") },
+      { h: "Gender", k: "gender" }, { h: "Events", k: "events" }, { h: "Verified", f: (r) => (r.verified ? "Yes" : "No"), csv: (r) => (r.verified ? "Yes" : "No") },
       { h: "ID card", f: (r) => (r.id_image ? `<a href="${E(r.id_image)}" target="_blank" rel="noopener">View</a>` : ""), csv: (r) => r.id_image }];
     panel.innerHTML = `<p style="margin-bottom:12px"><input id="q" placeholder="Search name, college, ID" style="max-width:320px;display:inline-block"> <button class="btn btn-outline btn-sm" id="dl">Download CSV</button> <span id="count" style="margin-left:8px"></span></p><div id="list"></div>`;
     let shown = rows;
@@ -232,11 +239,11 @@
   if (window.ZADMIN_EXTRA) Object.assign(TABS, window.ZADMIN_EXTRA({ A, table, csv, formHtml, readForm, ok, bad, TF, E, $, panel }));
 
   function drawTabs() {
-    $("tabs").innerHTML = mods.filter((m) => TABS[m]).map((m) => `<button class="chip" role="tab" aria-pressed="${m === current}" data-t="${m}">${TABS[m][0]}</button>`).join("");
+    $("tabs").innerHTML = mods.filter((m) => TABS[m]).map((m) => `<button role="tab" aria-current="${m === current}" data-t="${m}">${TABS[m][0]}</button>`).join("");
     $("tabs").querySelectorAll("button").forEach((b) => (b.onclick = () => open(b.dataset.t)));
   }
   async function open(t) {
-    current = t; drawTabs(); msg.className = "hidden"; panel.innerHTML = "<p>Loading...</p>";
+    current = t; drawTabs(); msg.className = "hidden"; panel.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
     try { await TABS[t][1](); } catch (e) { panel.innerHTML = ""; if (e.code === "AUTH") return showLogin(); bad(e); }
   }
   function showApp(info) {
