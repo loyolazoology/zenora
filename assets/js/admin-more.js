@@ -127,12 +127,36 @@ window.ZADMIN_EXTRA = function (h) {
   /* ---------- participants: list, full edit, college transfer, registrations, delete ---------- */
   async function tPeople() {
     let rows = await A("a_participants");
+    let unvCount = null;
+    try { unvCount = (await A("a_unverified")).length; } catch (e) {}
+    async function unverified() {
+      panel.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
+      let list;
+      try { list = await A("a_unverified"); } catch (e) { bad(e); return back(); }
+      const draw = () => {
+        panel.innerHTML = `<div class="crumb"><button class="btn btn-outline btn-sm" id="back">All participants</button><h2 class="display" style="font-size:1.5rem;color:var(--forest)">Signed up but not verified (${list.length})</h2></div>
+          <p class="page-sub">Use <strong>Verify now</strong> when the verification email did not arrive and you have checked the person (for example by their ID card photo). They get their ZDF26 ID immediately and can log in. Or press <strong>Get link</strong> to send them their own verification link by WhatsApp.</p>` +
+          table([{ h: "Name", f: (r) => `<strong>${E(r.name)}</strong><br><small>${E(r.email)}</small>` }, { h: "Phone", k: "phone" }, { h: "College", k: "college" }, { h: "Signed up", f: (r) => E(String(r.created_at).replace("T", " ")) },
+            { h: "ID card", f: (r) => (r.id_image ? `<a href="${E(r.id_image)}" target="_blank" rel="noopener">View</a>` : "") }, { h: "", f: (r, i) => `<button class="btn btn-forest btn-sm" data-v="${i}">Verify now</button> <button class="btn btn-outline btn-sm" data-l="${i}">Get link</button>` }], list);
+        $("back").onclick = back;
+        panel.querySelectorAll("[data-v]").forEach((b) => (b.onclick = async () => {
+          const r = list[b.dataset.v]; if (!confirm("Verify " + r.email + " now?")) return;
+          try { const x = await A("a_verifyUser", { email: r.email }); list = x.list; unvCount = list.length; ok(r.name + " is verified. ID: " + x.user_id); draw(); } catch (e) { bad(e); }
+        }));
+        panel.querySelectorAll("[data-l]").forEach((b) => (b.onclick = async () => {
+          try { const x = await A("a_verifyLink", { email: list[b.dataset.l].email }); try { await navigator.clipboard.writeText(x.link); ok("Link copied. Send it to " + list[b.dataset.l].name + "."); } catch (e) { window.prompt("Copy this link and send it to the participant:", x.link); } } catch (e) { bad(e); }
+        }));
+      };
+      draw();
+    }
+    async function back() { rows = await A("a_participants"); try { unvCount = (await A("a_unverified")).length; } catch (e) {} list(); }
     function list() {
       const cols = [{ h: "ID", k: "user_id" }, { h: "Name", f: (r) => `<strong>${E(r.name)}</strong>`, csv: (r) => r.name }, { h: "College", k: "college" }, { h: "Level", f: (r) => E(r.level) + (r.year ? " " + E(r.year) : ""), csv: (r) => r.level + " " + r.year },
         { h: "Phone", k: "phone" }, { h: "Email", k: "email" }, { h: "Events", k: "events" }, { h: "Verified", f: (r) => (r.verified ? "Yes" : "No"), csv: (r) => (r.verified ? "Yes" : "No") },
         { h: "ID card", f: (r) => (r.id_image ? `<a href="${E(r.id_image)}" target="_blank" rel="noopener">View</a>` : ""), csv: (r) => r.id_image }, { h: "", f: (r) => `<button class="btn btn-outline btn-sm" data-o="${E(r.user_id)}">Open</button>`, csv: () => "" }];
       const colleges = [...new Set(rows.map((r) => r.college))].sort();
-      panel.innerHTML = `<p class="btn-row" style="margin-bottom:12px"><input id="q" placeholder="Search name, college, ID, phone, email" style="max-width:320px"> <select id="cf" style="max-width:260px"><option value="">All colleges</option>${colleges.map((c) => `<option>${E(c)}</option>`).join("")}</select> <button class="btn btn-outline btn-sm" id="dl">Download CSV</button> <span id="count"></span></p><div id="list"></div>`;
+      panel.innerHTML = `<p class="btn-row" style="margin-bottom:12px"><input id="q" placeholder="Search name, college, ID, phone, email" style="max-width:320px"> <select id="cf" style="max-width:260px"><option value="">All colleges</option>${colleges.map((c) => `<option>${E(c)}</option>`).join("")}</select> <button class="btn btn-outline btn-sm" id="dl">Download CSV</button> <button class="btn btn-amber btn-sm" id="unv">Not verified${unvCount === null ? "" : " (" + unvCount + ")"}</button> <span id="count"></span></p><div id="list"></div>`;
+      $("unv").onclick = unverified;
       let shown = rows;
       const draw = () => { $("list").innerHTML = table(cols, shown); $("count").textContent = shown.length + " of " + rows.length; $("list").querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => detail(b.dataset.o))); };
       const filt = () => { const s = $("q").value.toLowerCase(), c = $("cf").value; shown = rows.filter((r) => (!c || r.college === c) && (!s || [r.name, r.college, r.user_id, r.email, r.phone].join(" ").toLowerCase().includes(s))); draw(); };
