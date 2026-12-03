@@ -44,7 +44,7 @@
       let json;
       try { json = await res.json(); } catch (e) { throw new Error("The server sent an unexpected reply. Please try again."); }
       if (!json.ok) {
-        const err = new Error(json.error || "Something went wrong.");
+        const err = new Error((json.error || "Something went wrong.") + (json.detail ? " [Technical detail: " + json.detail + "]" : ""));
         err.code = json.code || "";
         if (err.code === "AUTH") localStorage.removeItem(withToken === "staff" ? STAFF_KEY : TOKEN_KEY);
         throw err;
